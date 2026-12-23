@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Основные настройки HTML-документа -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Заголовок страницы. Может переопределяться в дочерних шаблонах -->
+    <title>{% block title %}Силант — учёт вилочных погрузчиков{% endblock %}</title>
+    <!-- Подключение Bootstrap 5 CSS через CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- Стили проекта -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<!-- Основной контейнер страницы: занимает всю высоту экрана -->
+<body class="d-flex flex-column min-vh-100">
+    <!-- Навигационная панель сайта -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <!-- Название сайта с переходом на главную страницу -->
+            <a class="navbar-brand" href="/">Силант</a>
+            <!-- Кнопка раскрытия меню на мобильных устройствах -->
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                    aria-controls="navbarContent" aria-expanded="false"
+                    aria-label="Переключить навигацию">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- Содержимое навигационного меню -->
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <!-- Основные ссылки навигации -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Главная</a>
+                    </li>
+                </ul>
+                <!-- Блок авторизации и управления аккаунтом -->
+                <div class="d-flex align-items-lg-center gap-2">
+                    <!-- Элементы меню для авторизованного пользователя -->
+                    {% if user.is_authenticated %}
+                        <!-- Имя авторизованного пользователя -->
+                        <span class="navbar-text text-white">
+                            {{ user.get_full_name|default:user.username }}
+                        </span>
+                        <!-- Выход из аккаунта -->
+                        <a class="btn btn-outline-light btn-sm" href="#">Выйти</a>
+                    <!-- Элементы меню для неавторизованного пользователя -->
+                    {% else %}
+                        <!-- Переход на страницу входа -->
+                        <a class="btn btn-outline-light btn-sm" href="#">Войти</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Основная область содержимого страниц -->
+    <main class="container py-4 flex-grow-1">
+        <!-- Вывод уведомлений Django (успешные действия, ошибки и предупреждения) -->
+        {% if messages %}
+            {% for message in messages %}
+                <!-- Каждое сообщение отображается в виде Bootstrap Alert -->
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <!-- Кнопка закрытия уведомления -->
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert" aria-label="Закрыть">
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        <!-- Блок, в который дочерние шаблоны подставляют своё содержимое -->
+        {% block content %}{% endblock %}
+    </main>
+    <!-- Нижняя часть сайта (Footer) -->
+    <footer class="bg-light border-top py-3 mt-auto">
+        <div class="container text-center text-muted">
+            <small>Сервис учёта вилочных погрузчиков «Силант»</small>
+        </div>
+    </footer>
+    <!-- Подключение Bootstrap 5 JavaScript для работы интерактивных элементов -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
