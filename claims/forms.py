@@ -4,7 +4,7 @@ from .models import Claim
 
 
 class ClaimForm(forms.ModelForm):
-    """Форма добавления рекламации."""
+    """Форма добавления и редактирования рекламации."""
 
     class Meta:
         model = Claim
@@ -18,6 +18,7 @@ class ClaimForm(forms.ModelForm):
             'used_spare_parts',
             'recovery_date',
         )
+        # service_company заполняется автоматически из машины в представлении.
 
     def __init__(self, *args, machines=None, **kwargs):
         """Ограничивает выбор машины машинами, доступными пользователю."""

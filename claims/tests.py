@@ -67,15 +67,23 @@ class ClaimModelTestCase(TestCase):
         UserProfile.objects.create(user=self.service, role='service')
         self.machine = _make_machine('CM-001', self.refs, self.manager, self.service)
 
-    def test_create_claim(self):
-        """Рекламация сохраняется с корректными полями."""
-        claim = Claim.objects.create(
+    def _claim(self, **kwargs):
+        """Создаёт рекламацию с обязательным service_company по умолчанию."""
+        defaults = dict(
             machine=self.machine,
             failure_date=datetime.date(2024, 5, 1),
             operating_hours=500,
             failure_node=self.refs['node'],
             failure_description='Не запускается двигатель',
             recovery_method=self.refs['method'],
+            service_company=self.service,
+        )
+        defaults.update(kwargs)
+        return Claim.objects.create(**defaults)
+
+    def test_create_claim(self):
+        """Рекламация сохраняется с корректными полями."""
+        claim = self._claim(
             used_spare_parts='Прокладка головки блока',
             recovery_date=datetime.date(2024, 5, 4),
         )
@@ -85,80 +93,49 @@ class ClaimModelTestCase(TestCase):
 
     def test_str_representation(self):
         """__str__ содержит слово «Рекламация», заводской номер и дату."""
-        claim = Claim.objects.create(
-            machine=self.machine,
-            failure_date=datetime.date(2024, 5, 1),
-            operating_hours=500,
-            failure_node=self.refs['node'],
-            failure_description='Описание',
-            recovery_method=self.refs['method'],
-            recovery_date=datetime.date(2024, 5, 4),
-        )
+        claim = self._claim(recovery_date=datetime.date(2024, 5, 4))
         self.assertIn('Рекламация', str(claim))
         self.assertIn('CM-001', str(claim))
 
     def test_downtime_days_with_recovery(self):
         """downtime_days корректно считает дни простоя при наличии даты восстановления."""
-        claim = Claim.objects.create(
-            machine=self.machine,
-            failure_date=datetime.date(2024, 5, 1),
-            operating_hours=500,
-            failure_node=self.refs['node'],
+        claim = self._claim(
             failure_description='Д',
-            recovery_method=self.refs['method'],
             recovery_date=datetime.date(2024, 5, 11),
         )
         self.assertEqual(claim.downtime_days, 10)
 
     def test_downtime_days_zero(self):
         """downtime_days равен 0, если ремонт завершён в тот же день."""
-        claim = Claim.objects.create(
-            machine=self.machine,
-            failure_date=datetime.date(2024, 5, 1),
-            operating_hours=500,
-            failure_node=self.refs['node'],
+        claim = self._claim(
             failure_description='Д',
-            recovery_method=self.refs['method'],
             recovery_date=datetime.date(2024, 5, 1),
         )
         self.assertEqual(claim.downtime_days, 0)
 
     def test_downtime_days_without_recovery(self):
         """downtime_days возвращает None, если дата восстановления не указана."""
-        claim = Claim.objects.create(
-            machine=self.machine,
+        claim = self._claim(
             failure_date=datetime.date(2024, 6, 1),
             operating_hours=600,
-            failure_node=self.refs['node'],
             failure_description='Не завершён',
-            recovery_method=self.refs['method'],
             recovery_date=None,
         )
         self.assertIsNone(claim.downtime_days)
 
     def test_used_spare_parts_optional(self):
         """Поле used_spare_parts может быть пустым."""
-        claim = Claim.objects.create(
-            machine=self.machine,
+        claim = self._claim(
             failure_date=datetime.date(2024, 7, 1),
             operating_hours=700,
-            failure_node=self.refs['node'],
             failure_description='Д',
-            recovery_method=self.refs['method'],
             used_spare_parts='',
         )
         self.assertEqual(claim.used_spare_parts, '')
 
     def test_cascade_delete_with_machine(self):
         """Удаление машины удаляет связанные рекламации (CASCADE)."""
-        claim = Claim.objects.create(
-            machine=self.machine,
-            failure_date=datetime.date(2024, 5, 1),
-            operating_hours=500,
-            failure_node=self.refs['node'],
-            failure_description='Д',
-            recovery_method=self.refs['method'],
-        )
+        claim = self._claim()
         claim_pk = claim.pk
         self.machine.delete()
         self.assertFalse(Claim.objects.filter(pk=claim_pk).exists())
@@ -166,13 +143,10 @@ class ClaimModelTestCase(TestCase):
     def test_ordering_by_failure_date_desc(self):
         """Рекламации сортируются по дате отказа от новых к старым."""
         for day in [1, 10, 20]:
-            Claim.objects.create(
-                machine=self.machine,
+            self._claim(
                 failure_date=datetime.date(2024, 8, day),
                 operating_hours=100 + day,
-                failure_node=self.refs['node'],
                 failure_description=f'Д {day}',
-                recovery_method=self.refs['method'],
             )
         dates = list(
             Claim.objects.filter(
@@ -250,6 +224,7 @@ class ClaimAccessTestCase(TestCase):
             failure_node=self.refs['node'], failure_description='Поломка',
             recovery_method=self.refs['method'], used_spare_parts='Прокладка',
             recovery_date=datetime.date(2024, 5, 6),
+            service_company=self.service,
         )
         self.claim_open = Claim.objects.create(
             machine=self.machine_own,
@@ -257,6 +232,7 @@ class ClaimAccessTestCase(TestCase):
             failure_node=self.refs['node'], failure_description='Не завершён',
             recovery_method=self.refs['method'], used_spare_parts='',
             recovery_date=None,
+            service_company=self.service,
         )
         self.claim_other = Claim.objects.create(
             machine=self.machine_other,
@@ -264,6 +240,7 @@ class ClaimAccessTestCase(TestCase):
             failure_node=self.refs['node'], failure_description='Чужая поломка',
             recovery_method=self.refs['method'], used_spare_parts='',
             recovery_date=datetime.date(2024, 7, 3),
+            service_company=self.manager,
         )
 
     def test_downtime_days(self):

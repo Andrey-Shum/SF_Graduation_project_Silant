@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.db import models
 
@@ -46,6 +47,12 @@ class Claim(models.Model):
         null=True,
         blank=True,
         verbose_name='Дата восстановления'
+    )
+    service_company = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='claim_service_companies',
+        verbose_name='Сервисная компания'
     )
 
     class Meta:

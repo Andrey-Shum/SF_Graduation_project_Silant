@@ -22,8 +22,11 @@
                     <th>Модель двигателя</th>
                     <th>Номер двигателя</th>
                     <th>Модель трансмиссии</th>
+                    <th>Номер трансмиссии</th>
                     <th>Модель ведущего моста</th>
+                    <th>Номер ведущего моста</th>
                     <th>Модель управляемого моста</th>
+                    <th>Номер управляемого моста</th>
                     <th>Дата отгрузки</th>
                     {% if user.is_authenticated %}
                         <th>Клиент</th>
@@ -40,8 +43,11 @@
                         <td>{{ machine.engine_model }}</td>
                         <td>{{ machine.engine_number }}</td>
                         <td>{{ machine.transmission_model }}</td>
+                        <td>{{ machine.transmission_number }}</td>
                         <td>{{ machine.drive_axle_model }}</td>
+                        <td>{{ machine.drive_axle_number }}</td>
                         <td>{{ machine.steering_axle_model }}</td>
+                        <td>{{ machine.steering_axle_number }}</td>
                         <td>{{ machine.shipment_date }}</td>
                         {% if user.is_authenticated %}
                             <td>{{ machine.client }}</td>
@@ -50,7 +56,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="10" class="text-center text-muted py-3">
+                        <td colspan="13" class="text-center text-muted py-3">
                             Доступных машин не найдено.
                         </td>
                     </tr>

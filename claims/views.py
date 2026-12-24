@@ -21,6 +21,7 @@ def _available_claim(request, pk):
             'machine',
             'failure_node',
             'recovery_method',
+            'service_company',
         ),
         pk=pk,
     )
@@ -38,7 +39,7 @@ def claim_list(request):
     """
     base_qs = Claim.objects.filter(
         machine__in=user_machines(request.user),
-    ).select_related('machine', 'failure_node', 'recovery_method')
+    ).select_related('machine', 'failure_node', 'recovery_method', 'service_company')
     claim_filter = ClaimFilter(request.GET or None, queryset=base_qs)
     return render(request, 'claims/claim_list.html', {
         'claim_list': claim_filter.qs,
@@ -78,6 +79,11 @@ def claim_create(request):
         record = form.save(commit=False)
         if not machines.filter(pk=record.machine_id).exists():
             raise PermissionDenied('Эта машина вам недоступна.')
+        # Сервисная компания берётся из машины, а не от текущего пользователя.
+        from machines.models import Machine as MachineModel
+        record.service_company = MachineModel.objects.get(
+            pk=record.machine_id
+        ).service_company
         record.save()
         return redirect('claims:detail', pk=record.pk)
     return render(request, 'claims/claim_form.html', {

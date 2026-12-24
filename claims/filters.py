@@ -10,8 +10,8 @@ User = get_user_model()
 class ClaimFilter(django_filters.FilterSet):
     """Фильтр таблицы рекламаций.
 
-    Фильтрует по узлу отказа, способу восстановления и
-    сервисной компании машины.
+    Фильтрует по узлу отказа, способу восстановления,
+    заводскому номеру машины и сервисной компании.
     """
 
     failure_node = django_filters.ModelChoiceFilter(
@@ -24,14 +24,24 @@ class ClaimFilter(django_filters.FilterSet):
         label='Способ восстановления',
         empty_label='Все',
     )
-    # Фильтр по сервисной компании машины рекламации.
-    machine__service_company = django_filters.ModelChoiceFilter(
+    # Фильтр по заводскому номеру машины (частичное совпадение).
+    machine__factory_number = django_filters.CharFilter(
+        field_name='machine__factory_number',
+        lookup_expr='icontains',
+        label='Зав. № машины',
+    )
+    # Фильтр по сервисной компании рекламации.
+    service_company = django_filters.ModelChoiceFilter(
         queryset=User.objects.all(),
         label='Сервисная компания',
         empty_label='Все',
-        field_name='machine__service_company',
     )
 
     class Meta:
         model = Claim
-        fields = ['failure_node', 'recovery_method', 'machine__service_company']
+        fields = [
+            'failure_node',
+            'recovery_method',
+            'machine__factory_number',
+            'service_company',
+        ]

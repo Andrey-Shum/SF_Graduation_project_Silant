@@ -24,21 +24,17 @@
                     <th>Запасные части</th>
                     <th>Дата восстановления</th>
                     <th>Простой, дни</th>
+                    <th>Сервисная компания</th>
                 </tr>
             </thead>
             <tbody>
                 {% for claim in claim_list %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'machines:detail' claim.machine.pk %}">
-                                {{ claim.machine }}
-                            </a>
-                        </td>
-                        <td>
-                            <a href="{% url 'claims:detail' claim.pk %}">
-                                {{ claim.failure_date }}
-                            </a>
-                        </td>
+                    <tr class="table-row-link"
+                        data-href="{% url 'claims:detail' claim.pk %}"
+                        onclick="window.location.href=this.dataset.href;"
+                        style="cursor:pointer;">
+                        <td>{{ claim.machine }}</td>
+                        <td>{{ claim.failure_date }}</td>
                         <td>{{ claim.operating_hours }}</td>
                         <td>{{ claim.failure_node }}</td>
                         <td>{{ claim.failure_description|truncatechars:55 }}</td>
@@ -56,10 +52,11 @@
                                 {{ claim.downtime_days }}
                             {% else %}—{% endif %}
                         </td>
+                        <td>{{ claim.service_company }}</td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="9" class="text-center text-muted py-3">
+                        <td colspan="10" class="text-center text-muted py-3">
                             Рекламаций не найдено.
                         </td>
                     </tr>
