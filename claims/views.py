@@ -96,7 +96,11 @@ def claim_create(request):
 @login_required
 @manager_required
 def claim_update(request, pk):
-    """Редактирование рекламации — доступно только менеджеру."""
+    """Редактирование рекламации — доступно только менеджеру.
+
+    При смене машины сервисная компания автоматически берётся из новой
+    машины: пользователь не задаёт её вручную.
+    """
     claim = get_object_or_404(Claim, pk=pk)
     form = ClaimForm(
         request.POST or None,
@@ -104,7 +108,13 @@ def claim_update(request, pk):
         machines=user_machines(request.user),
     )
     if request.method == 'POST' and form.is_valid():
-        form.save()
+        updated = form.save(commit=False)
+        # Синхронизируем service_company с текущей машиной рекламации.
+        from machines.models import Machine as MachineModel
+        updated.service_company = MachineModel.objects.get(
+            pk=updated.machine_id
+        ).service_company
+        updated.save()
         return redirect('claims:detail', pk=claim.pk)
     return render(request, 'claims/claim_form.html', {
         'form': form,

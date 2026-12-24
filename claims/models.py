@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.db import models
+from django.utils import timezone
 
 from machines.models import Machine
 from references.models import Reference
@@ -68,10 +69,10 @@ class Claim(models.Model):
     def downtime_days(self):
         """Время простоя машины в днях.
 
-        Рассчитывается как разность между датой восстановления
-        и датой отказа. Если ремонт ещё не завершён и дата
-        восстановления не указана, возвращает None.
+        Если ремонт завершён — разность между датой восстановления и датой
+        отказа. Если ремонт ещё не завершён (recovery_date не указана) —
+        разность между текущей локальной датой и датой отказа, то есть
+        фактически продолжающийся простой.
         """
-        if self.recovery_date is None:
-            return None
-        return (self.recovery_date - self.failure_date).days
+        end = self.recovery_date if self.recovery_date is not None else timezone.localdate()
+        return (end - self.failure_date).days

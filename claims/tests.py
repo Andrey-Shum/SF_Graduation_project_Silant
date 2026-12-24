@@ -114,14 +114,20 @@ class ClaimModelTestCase(TestCase):
         self.assertEqual(claim.downtime_days, 0)
 
     def test_downtime_days_without_recovery(self):
-        """downtime_days возвращает None, если дата восстановления не указана."""
+        """downtime_days возвращает число дней с даты отказа до сегодня, если ремонт не завершён."""
+        from django.utils import timezone
+        failure = datetime.date(2024, 6, 1)
         claim = self._claim(
-            failure_date=datetime.date(2024, 6, 1),
+            failure_date=failure,
             operating_hours=600,
             failure_description='Не завершён',
             recovery_date=None,
         )
-        self.assertIsNone(claim.downtime_days)
+        # Ожидаем: (сегодня - дата отказа).days — не отрицательный,
+        # и совпадает с тем, что вычислит сам property.
+        expected = (timezone.localdate() - failure).days
+        self.assertEqual(claim.downtime_days, expected)
+        self.assertGreaterEqual(claim.downtime_days, 0)
 
     def test_used_spare_parts_optional(self):
         """Поле used_spare_parts может быть пустым."""
@@ -245,8 +251,12 @@ class ClaimAccessTestCase(TestCase):
 
     def test_downtime_days(self):
         """Расчёт времени простоя: завершённый и незавершённый ремонт."""
+        from django.utils import timezone
         self.assertEqual(self.claim_done.downtime_days, 5)
-        self.assertIsNone(self.claim_open.downtime_days)
+        # Незавершённый ремонт: число дней с даты отказа до сегодня.
+        expected_open = (timezone.localdate() - datetime.date(2024, 6, 1)).days
+        self.assertEqual(self.claim_open.downtime_days, expected_open)
+        self.assertGreater(self.claim_open.downtime_days, 0)
 
     def test_guest_redirects(self):
         """Гость не имеет доступа к разделам ТО и рекламаций."""
@@ -292,10 +302,12 @@ class ClaimAccessTestCase(TestCase):
 
     def test_service_add_claim_no_recovery_date(self):
         """Сервисная организация: добавление рекламации без даты восстановления."""
+        from django.utils import timezone
         self.client.login(username='t_service', password='x')
+        failure_date = datetime.date(2024, 8, 1)
         response = self.client.post('/claims/create/', {
             'machine': self.machine_own.pk,
-            'failure_date': '2024-08-01',
+            'failure_date': failure_date.isoformat(),
             'operating_hours': 450,
             'failure_node': self.refs['node'].pk,
             'failure_description': 'Новая поломка',
@@ -305,7 +317,10 @@ class ClaimAccessTestCase(TestCase):
         self.assertEqual(response.status_code, 302)
         claim = Claim.objects.get(failure_description='Новая поломка')
         self.assertIsNone(claim.recovery_date)
-        self.assertIsNone(claim.downtime_days)
+        # Незавершённый ремонт: downtime_days — число дней до сегодня, не None.
+        expected = (timezone.localdate() - failure_date).days
+        self.assertEqual(claim.downtime_days, expected)
+        self.assertGreaterEqual(claim.downtime_days, 0)
 
     def test_service_cannot_edit_or_delete(self):
         """Сервисная организация: не может редактировать и удалять записи."""
@@ -314,6 +329,33 @@ class ClaimAccessTestCase(TestCase):
             self.client.get(f'/claims/{self.claim_done.pk}/edit/').status_code, 403)
         self.assertEqual(
             self.client.post(f'/claims/{self.claim_done.pk}/delete/').status_code, 403)
+
+    def test_manager_update_claim_machine_refreshes_service_company(self):
+        """Менеджер меняет машину у рекламации — service_company обновляется из новой машины."""
+        self.client.login(username='t_manager', password='x')
+        # claim_done привязана к machine_own, сервисная компания — self.service.
+        self.assertEqual(self.claim_done.service_company, self.service)
+        # Меняем машину на machine_other (service_company == self.manager).
+        response = self.client.post(
+            f'/claims/{self.claim_done.pk}/edit/', {
+                'machine': self.machine_other.pk,
+                'failure_date': '2024-05-01',
+                'operating_hours': 300,
+                'failure_node': self.refs['node'].pk,
+                'failure_description': 'Поломка',
+                'recovery_method': self.refs['method'].pk,
+                'used_spare_parts': 'Прокладка',
+                'recovery_date': '2024-05-06',
+            })
+        self.assertEqual(response.status_code, 302)
+        self.claim_done.refresh_from_db()
+        # Сервисная компания должна совпадать с machine_other.service_company.
+        self.assertEqual(
+            self.claim_done.service_company,
+            self.machine_other.service_company,
+        )
+        # И это уже не self.service.
+        self.assertNotEqual(self.claim_done.service_company, self.service)
 
     def test_manager_crud(self):
         """Менеджер: полный CRUD для записей ТО и рекламаций."""
