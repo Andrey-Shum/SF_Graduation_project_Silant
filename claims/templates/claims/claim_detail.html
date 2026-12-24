@@ -1,33 +1,30 @@
 {% extends 'internal_base.html' %}
 
-{% block title %}Силант — рекламация {{ claim }}{% endblock %}
+{% block title %}Силант — рекламация {{ claim.failure_date }}{% endblock %}
 
 {% block section_content %}
-    <!-- Заголовок страницы рекламации -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Рекламация от {{ claim.failure_date }}</h1>
-        <!-- Действия с рекламацией доступны только менеджеру -->
         {% if is_manager %}
             <div class="d-flex gap-2">
                 <a class="btn btn-outline-primary btn-sm"
                    href="{% url 'claims:update' claim.pk %}">
                     Редактировать
                 </a>
-                <!-- Удаление выполняется POST-запросом с CSRF-токеном -->
                 <form method="post"
                       action="{% url 'claims:delete' claim.pk %}"
                       onsubmit="return confirm('Удалить рекламацию?');">
                     {% csrf_token %}
                     <button type="submit"
-                            class="btn btn-outline-danger btn-sm">
+                            class="btn btn-sm"
+                            style="background:var(--color-red);color:#fff;border:none;border-radius:var(--radius);">
                         Удалить
                     </button>
                 </form>
             </div>
         {% endif %}
     </div>
-    <!-- Полные данные рекламации -->
-    <div class="card">
+    <div class="card detail-card">
         <div class="card-header">Рекламация</div>
         <div class="card-body">
             <dl class="row mb-0">
@@ -65,23 +62,19 @@
                 <dd class="col-sm-7">
                     {{ claim.used_spare_parts|default:'—' }}
                 </dd>
-                <!-- Дата восстановления может отсутствовать,
-                     если ремонт ещё не завершён -->
                 <dt class="col-sm-5">Дата восстановления</dt>
                 <dd class="col-sm-7">
                     {% if claim.recovery_date %}
                         {{ claim.recovery_date }}
                     {% else %}
-                        Ремонт не завершён
+                        <span class="text-muted">Ремонт не завершён</span>
                     {% endif %}
                 </dd>
                 <dt class="col-sm-5">Время простоя, дни</dt>
                 <dd class="col-sm-7">
                     {% if claim.downtime_days is not None %}
                         {{ claim.downtime_days }}
-                    {% else %}
-                        —
-                    {% endif %}
+                    {% else %}—{% endif %}
                 </dd>
             </dl>
         </div>

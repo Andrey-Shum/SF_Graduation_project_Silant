@@ -121,7 +121,7 @@ class ClaimAccessTestCase(TestCase):
         content = self.client.get('/claims/').content.decode('utf-8')
         self.assertIn('Поломка', content)
         self.assertNotIn('Чужая поломка', content)
-        self.assertIn('Ремонт не завершён', content)
+        self.assertIn('Не завершён', content)
         # Страница своей рекламации
         self.assertEqual(
             self.client.get(f'/claims/{self.claim_done.pk}/').status_code, 200)

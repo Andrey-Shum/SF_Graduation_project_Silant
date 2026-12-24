@@ -3,10 +3,9 @@
 {% block title %}Силант — машина {{ machine }}{% endblock %}
 
 {% block section_content %}
-    <!-- Заголовок карточки машины -->
+    <!-- Заголовок карточки -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Машина {{ machine.factory_number }}</h1>
-        <!-- Редактирование доступно только менеджеру -->
         {% if is_manager %}
             <a class="btn btn-outline-primary btn-sm"
                href="{% url 'machines:update' machine.pk %}">
@@ -14,8 +13,8 @@
             </a>
         {% endif %}
     </div>
-    <!-- Поля 1–10 сущности Machine со связанными справочными значениями -->
-    <div class="card mb-4">
+    <!-- Технические данные (поля 1–10) -->
+    <div class="card detail-card mb-4">
         <div class="card-header">Технические данные</div>
         <div class="card-body">
             <dl class="row mb-0">
@@ -77,18 +76,14 @@
             </dl>
         </div>
     </div>
-    <!-- Полные характеристики доступны авторизованным пользователям -->
+    <!-- Договор и эксплуатация — только авторизованным -->
     {% if user.is_authenticated %}
-        <div class="card mb-4">
-            <div class="card-header">
-                Договор поставки и эксплуатация
-            </div>
+        <div class="card detail-card mb-4">
+            <div class="card-header">Договор поставки и эксплуатация</div>
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-5">Номер договора поставки</dt>
-                    <dd class="col-sm-7">
-                        {{ machine.supply_contract_number }}
-                    </dd>
+                    <dd class="col-sm-7">{{ machine.supply_contract_number }}</dd>
                     <dt class="col-sm-5">Дата договора поставки</dt>
                     <dd class="col-sm-7">{{ machine.supply_contract_date }}</dd>
                     <dt class="col-sm-5">Дата отгрузки</dt>
@@ -106,57 +101,71 @@
                 </dl>
             </div>
         </div>
-        <!-- Записи технического обслуживания машины -->
-        <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between">
+        <!-- Таблица ТО -->
+        <div class="card detail-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Техническое обслуживание</span>
-                <!-- Добавление записи ТО и переход к разделу ТО -->
                 {% if user_role == 'client' or user_role == 'service' or user_role == 'manager' %}
-                    <a class="btn btn-primary btn-sm"
+                    <a class="btn btn-sm"
+                       style="background:var(--color-red);color:#fff;border:none;border-radius:var(--radius);"
                        href="{% url 'maintenance:create' %}">
-                        Добавить запись ТО
+                        + Добавить запись ТО
                     </a>
                 {% endif %}
-                <a class="btn btn-outline-primary btn-sm"
-                   href="{% url 'maintenance:list' %}">
-                    Все записи ТО
-                </a>
             </div>
-            <div class="card-body">
-                <table class="table table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Вид ТО</th>
-                            <th>Дата проведения</th>
-                            <th>Наработка, моточасы</th>
-                            <th>Номер заказ-наряда</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for record in maintenance_list %}
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
                             <tr>
-                                <td>{{ record.maintenance_type }}</td>
-                                <td>{{ record.maintenance_date }}</td>
-                                <td>{{ record.operating_hours }}</td>
-                                <td>{{ record.order_number }}</td>
+                                <th>Вид ТО</th>
+                                <th>Дата проведения</th>
+                                <th>Наработка, моточасы</th>
+                                <th>Номер заказ-наряда</th>
                             </tr>
-                        {% empty %}
-                            <tr><td colspan="4">Записей ТО нет.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for record in maintenance_list %}
+                                <tr>
+                                    <td>{{ record.maintenance_type }}</td>
+                                    <td>{{ record.maintenance_date }}</td>
+                                    <td>{{ record.operating_hours }}</td>
+                                    <td>
+                                        <a href="{% url 'maintenance:detail' record.pk %}">
+                                            {{ record.order_number }}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-2">
+                                        Записей ТО нет.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if maintenance_list.exists %}
+                    <div class="p-2">
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{% url 'maintenance:list' %}">
+                            Все записи ТО
+                        </a>
+                    </div>
+                {% endif %}
             </div>
         </div>
-        <!-- Рекламации машины -->
-        <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between">
+        <!-- Таблица рекламаций -->
+        <div class="card detail-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Рекламации</span>
-                <!-- Добавление рекламации и переход к разделу рекламаций -->
                 <div class="d-flex gap-2">
                     {% if user_role == 'service' or user_role == 'manager' %}
-                        <a class="btn btn-primary btn-sm"
+                        <a class="btn btn-sm"
+                           style="background:var(--color-red);color:#fff;border:none;border-radius:var(--radius);"
                            href="{% url 'claims:create' %}">
-                            Добавить рекламацию
+                            + Добавить рекламацию
                         </a>
                     {% endif %}
                     <a class="btn btn-outline-primary btn-sm"
@@ -165,43 +174,51 @@
                     </a>
                 </div>
             </div>
-            <div class="card-body">
-                <table class="table table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Дата отказа</th>
-                            <th>Узел отказа</th>
-                            <th>Способ восстановления</th>
-                            <th>Дата восстановления</th>
-                            <th>Время простоя, дни</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for claim in claim_list %}
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
                             <tr>
-                                <td>{{ claim.failure_date }}</td>
-                                <td>{{ claim.failure_node }}</td>
-                                <td>{{ claim.recovery_method }}</td>
-                                <td>
-                                    {% if claim.recovery_date %}
-                                        {{ claim.recovery_date }}
-                                    {% else %}
-                                        Ремонт не завершён
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if claim.downtime_days is not None %}
-                                        {{ claim.downtime_days }}
-                                    {% else %}
-                                        —
-                                    {% endif %}
-                                </td>
+                                <th>Дата отказа</th>
+                                <th>Узел отказа</th>
+                                <th>Способ восстановления</th>
+                                <th>Дата восстановления</th>
+                                <th>Простой, дни</th>
                             </tr>
-                        {% empty %}
-                            <tr><td colspan="5">Рекламаций нет.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for claim in claim_list %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'claims:detail' claim.pk %}">
+                                            {{ claim.failure_date }}
+                                        </a>
+                                    </td>
+                                    <td>{{ claim.failure_node }}</td>
+                                    <td>{{ claim.recovery_method }}</td>
+                                    <td>
+                                        {% if claim.recovery_date %}
+                                            {{ claim.recovery_date }}
+                                        {% else %}
+                                            <span class="text-muted">Ремонт не завершён</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if claim.downtime_days is not None %}
+                                            {{ claim.downtime_days }}
+                                        {% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-2">
+                                        Рекламаций нет.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     {% endif %}

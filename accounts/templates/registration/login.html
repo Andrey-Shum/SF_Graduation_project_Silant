@@ -1,19 +1,64 @@
-{% extends 'base.html' %}
-
-{% block title %}Силант — вход{% endblock %}
-
-{% block content %}
-    <!-- Заголовок страницы входа -->
-    <h1 class="h3 mb-3">Вход в систему</h1>
-    <!-- Форма авторизации по логину и паролю -->
-    <form method="post" class="card p-4" style="max-width: 480px;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <!-- Кнопка отправки формы -->
-        <button type="submit" class="btn btn-primary">Войти</button>
-    </form>
-    <!-- Пояснение о порядке выдачи аккаунтов -->
-    <p class="mt-3 text-muted">
-        Регистрация запрещена. Учётные записи выдаёт администратор сервиса.
-    </p>
-{% endblock %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Силант — вход в систему</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Страница входа использует собственную разметку без базового шаблона,
+         чтобы центрировать форму на весь экран с синим фоном. -->
+    <div class="login-wrapper">
+        <div class="login-card">
+            <!-- Логотип -->
+            <img src="{% static 'img/logo-blue.jpg' %}"
+                 alt="Силант"
+                 class="login-logo">
+            <!-- Заголовок -->
+            <h1 class="login-title">Вход в систему</h1>
+            <!-- Форма авторизации -->
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}"
+                               class="form-label">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                            {% for error in field.errors %}
+                                <div class="text-danger mt-1"
+                                     style="font-size:.8rem;">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 mb-3"
+                         style="font-size:.85rem;">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Войти
+                </button>
+            </form>
+            <!-- Пояснение -->
+            <p class="login-hint">
+                Регистрация запрещена. Учётные записи выдаёт
+                администратор сервиса.
+            </p>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+    </script>
+</body>
+</html>

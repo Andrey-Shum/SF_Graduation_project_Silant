@@ -3,14 +3,23 @@
 {% block title %}Силант — {{ title }}{% endblock %}
 
 {% block section_content %}
-    <!-- Заголовок формы записи ТО -->
     <h1 class="h3 mb-3">{{ title }}</h1>
-    <!-- Форма добавления записи технического обслуживания -->
-    <form method="post" class="card p-4">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Сохранить</button>
-        <a class="btn btn-outline-secondary"
-           href="{% url 'maintenance:list' %}">Отмена</a>
-    </form>
+    <div class="card" style="max-width:720px;">
+        <div class="card-header">{{ title }}</div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        Сохранить
+                    </button>
+                    <a class="btn btn-outline-secondary"
+                       href="{% url 'maintenance:list' %}">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock %}

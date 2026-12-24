@@ -3,20 +3,17 @@
 {% block title %}Силант — рекламации{% endblock %}
 
 {% block section_content %}
-    <!-- Заголовок страницы списка рекламаций -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Рекламации</h1>
         {% if can_add %}
             <a class="btn btn-primary btn-sm"
-               href="{% url 'claims:create' %}">Добавить рекламацию</a>
+               href="{% url 'claims:create' %}">+ Добавить рекламацию</a>
         {% endif %}
     </div>
-    <!-- Форма фильтрации -->
     {% include 'filter_form.html' %}
-    <!-- Таблица рекламаций -->
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead class="table-dark">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Машина</th>
                     <th>Дата отказа</th>
@@ -24,9 +21,9 @@
                     <th>Узел отказа</th>
                     <th>Описание неисправности</th>
                     <th>Способ восстановления</th>
-                    <th>Использованные запасные части</th>
+                    <th>Запасные части</th>
                     <th>Дата восстановления</th>
-                    <th>Время простоя, дни</th>
+                    <th>Простой, дни</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,26 +41,28 @@
                         </td>
                         <td>{{ claim.operating_hours }}</td>
                         <td>{{ claim.failure_node }}</td>
-                        <td>{{ claim.failure_description|truncatechars:60 }}</td>
+                        <td>{{ claim.failure_description|truncatechars:55 }}</td>
                         <td>{{ claim.recovery_method }}</td>
                         <td>{{ claim.used_spare_parts|default:'—' }}</td>
                         <td>
                             {% if claim.recovery_date %}
                                 {{ claim.recovery_date }}
                             {% else %}
-                                Ремонт не завершён
+                                <span class="text-muted">Не завершён</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if claim.downtime_days is not None %}
                                 {{ claim.downtime_days }}
-                            {% else %}
-                                —
-                            {% endif %}
+                            {% else %}—{% endif %}
                         </td>
                     </tr>
                 {% empty %}
-                    <tr><td colspan="9">Рекламаций не найдено.</td></tr>
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-3">
+                            Рекламаций не найдено.
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>

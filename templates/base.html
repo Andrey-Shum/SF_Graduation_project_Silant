@@ -5,45 +5,60 @@
     <!-- Основные настройки HTML-документа -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Заголовок страницы. Может переопределяться в дочерних шаблонах -->
-    <title>{% block title %}Силант — учёт вилочных погрузчиков{% endblock %}</title>
-    <!-- Подключение Bootstrap 5 CSS через CDN -->
+    <title>{% block title %}Силант — Электронная сервисная книжка{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
           rel="stylesheet">
-    <!-- Стили проекта -->
+    <!-- Фирменные стили «Силант» -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<!-- Основной контейнер страницы: занимает всю высоту экрана -->
 <body class="d-flex flex-column min-vh-100">
-    <!-- Навигационная панель сайта -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <!-- ================================================================ -->
+    <!-- Шапка сайта                                                       -->
+    <!-- ================================================================ -->
+    <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <!-- Название сайта с переходом на главную страницу -->
-            <a class="navbar-brand" href="/">Силант</a>
-            <!-- Кнопка раскрытия меню на мобильных устройствах -->
+            <!-- Логотип и название -->
+            <a class="navbar-brand" href="/">
+                <img src="{% static 'img/logo.svg' %}"
+                    alt="Силант"
+                    class="navbar-logo">
+                <div class="d-flex flex-column lh-1">
+                    <span class="navbar-site-name">Силант</span>
+                    <span class="navbar-tagline d-none d-md-block">
+                        Электронная сервисная книжка
+                    </span>
+                </div>
+            </a>
+            <!-- Контакты в шапке (видны на широких экранах) -->
+            <span class="navbar-contacts d-none d-xl-block ms-3">
+                +7-8352-20-12-09 &nbsp;|&nbsp; Telegram
+            </span>
+            <!-- Кнопка раскрытия меню на мобильных -->
             <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                    aria-controls="navbarContent" aria-expanded="false"
-                    aria-label="Переключить навигацию">
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarContent"
+                    aria-controls="navbarContent"
+                    aria-expanded="false"
+                    aria-label="Меню">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <!-- Содержимое навигационного меню -->
             <div class="collapse navbar-collapse" id="navbarContent">
-                <!-- Основные ссылки навигации -->
+                <!-- Основные ссылки -->
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         <a class="nav-link" href="/">Главная</a>
                     </li>
-                    <!-- Список машин доступен всем ролям, включая гостя -->
+                    <!-- Технические данные доступны всем ролям -->
                     <li class="nav-item">
                         <a class="nav-link"
                            href="{% url 'machines:list' %}">
                             Технические данные
                         </a>
                     </li>
-                    <!-- Записи ТО и рекламации доступны только
-                         авторизованным пользователям -->
+                    <!-- Разделы ТО и рекламаций — только авторизованным -->
                     {% if user.is_authenticated %}
                         <li class="nav-item">
                             <a class="nav-link"
@@ -57,8 +72,6 @@
                                 Рекламации
                             </a>
                         </li>
-                        <!-- Управление данными и справочниками доступно
-                             менеджеру -->
                         {% if user_role == 'manager' %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/admin/">
@@ -68,63 +81,67 @@
                         {% endif %}
                     {% endif %}
                 </ul>
-                <!-- Блок авторизации и управления аккаунтом -->
+                <!-- Блок авторизации -->
                 <div class="d-flex align-items-lg-center gap-2">
-                    <!-- Элементы меню для авторизованного пользователя -->
                     {% if user.is_authenticated %}
-                        <!-- Имя и роль авторизованного пользователя -->
-                        <span class="navbar-text text-white">
+                        <span class="navbar-text">
                             {{ user.get_full_name|default:user.username }}
                             ({{ user_role_label }})
                         </span>
-                        <!-- Выход выполняется POST-запросом с CSRF-токеном -->
-                        <form method="post"
-                              action="{% url 'accounts:logout' %}">
+                        <form method="post" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
                             <button type="submit"
                                     class="btn btn-outline-light btn-sm">
                                 Выйти
                             </button>
                         </form>
-                    <!-- Элементы меню для неавторизованного пользователя -->
                     {% else %}
-                        <!-- Роль гостя и переход на страницу входа -->
-                        <span class="navbar-text text-white">
+                        <span class="navbar-text">
                             Роль: {{ user_role_label }}
                         </span>
                         <a class="btn btn-outline-light btn-sm"
-                           href="{% url 'accounts:login' %}">Войти</a>
+                           href="{% url 'accounts:login' %}">
+                            Войти
+                        </a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
-    <!-- Основная область содержимого страниц -->
-    <main class="container py-4 flex-grow-1">
-        <!-- Вывод уведомлений Django (успешные действия, ошибки и предупреждения) -->
+
+    <!-- ================================================================ -->
+    <!-- Основное содержимое                                              -->
+    <!-- ================================================================ -->
+    <main class="container flex-grow-1">
+        <!-- Django messages -->
         {% if messages %}
             {% for message in messages %}
-                <!-- Каждое сообщение отображается в виде Bootstrap Alert -->
-                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mt-3"
                      role="alert">
                     {{ message }}
-                    <!-- Кнопка закрытия уведомления -->
                     <button type="button" class="btn-close"
-                            data-bs-dismiss="alert" aria-label="Закрыть">
-                    </button>
+                            data-bs-dismiss="alert"
+                            aria-label="Закрыть"></button>
                 </div>
             {% endfor %}
         {% endif %}
-        <!-- Блок, в который дочерние шаблоны подставляют своё содержимое -->
+        <!-- Контент страниц -->
         {% block content %}{% endblock %}
     </main>
-    <!-- Нижняя часть сайта (Footer) -->
-    <footer class="bg-light border-top py-3 mt-auto">
-        <div class="container text-center text-muted">
-            <small>Сервис учёта вилочных погрузчиков «Силант»</small>
+
+    <!-- ================================================================ -->
+    <!-- Подвал                                                           -->
+    <!-- ================================================================ -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 footer-contacts">
+                <span>+7-8352-20-12-09 &nbsp;|&nbsp; Telegram</span>
+                <span>Мой Силант &copy; 2022</span>
+            </div>
         </div>
     </footer>
-    <!-- Подключение Bootstrap 5 JavaScript для работы интерактивных элементов -->
+
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
     </script>
     {% block extra_js %}{% endblock %}

@@ -1,9 +1,653 @@
-/* Дополнительные стили проекта «Силант». */
-body {
-    background-color: #f8f9fa;
+/* =====================================================================
+   Фирменный стиль «Силант»
+   Основной синий: #163E6C  |  Красный: #D20A11  |  Фон: #EBE6D6
+   Шрифт: PT Astra Sans
+   ===================================================================== */
+
+/* --------------------------------------------------------------------- */
+/* 1. Шрифт PT Astra Sans (подключение локальных файлов)                 */
+/* --------------------------------------------------------------------- */
+@font-face {
+    font-family: 'PT Astra Sans';
+    src: url('../fonts/PT-Astra-Sans_Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'PT Astra Sans';
+    src: url('../fonts/PT-Astra-Sans_Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+}
+@font-face {
+    font-family: 'PT Astra Sans';
+    src: url('../fonts/PT-Astra-Sans_Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'PT Astra Sans';
+    src: url('../fonts/PT-Astra-Sans_Bold-Italic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
 }
 
-/* Строки таблиц машин ведут себя как ссылки: переход на карточку. */
+/* --------------------------------------------------------------------- */
+/* 2. CSS-переменные фирменной палитры                                   */
+/* --------------------------------------------------------------------- */
+:root {
+    --color-blue:    #163E6C;
+    --color-red:     #D20A11;
+    --color-bg:      #EBE6D6;
+    --color-white:   #ffffff;
+    --color-text:    #1a1a1a;
+    --color-muted:   #6b6153;
+    --color-border:  #c7bfae;
+    --color-row-alt: #f4f1e8;
+    --color-row-hover: #ddd7c5;
+    --shadow-sm: 0 1px 4px rgba(22, 62, 108, .12);
+    --shadow-md: 0 4px 16px rgba(22, 62, 108, .15);
+    --radius: 6px;
+}
+
+/* --------------------------------------------------------------------- */
+/* 3. Базовый reset и типографика                                         */
+/* --------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'PT Astra Sans', 'Arial', sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'PT Astra Sans', 'Arial', sans-serif;
+    font-weight: 700;
+    color: var(--color-blue);
+    margin-top: 0;
+}
+
+a {
+    color: var(--color-blue);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--color-red);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------- */
+/* 4. Шапка (navbar)                                                     */
+/* --------------------------------------------------------------------- */
+.navbar {
+    background-color: var(--color-blue) !important;
+    padding: .75rem 0;
+    box-shadow: var(--shadow-md);
+}
+
+/* Логотип — изображение вместо текста */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: 'PT Astra Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--color-white) !important;
+    text-decoration: none;
+}
+.navbar-brand:hover {
+    text-decoration: none;
+    color: var(--color-bg) !important;
+}
+.navbar-logo {
+    width: 180px;
+    height: 60px;
+    object-fit: contain;
+    display: block;
+    background-color: #ffffff;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+/* Подзаголовок шапки: «Электронная сервисная книжка» */
+.navbar-tagline {
+    font-size: .78rem;
+    color: rgba(235, 230, 214, .8);
+    letter-spacing: .02em;
+}
+
+/* Навигационные ссылки */
+.navbar-nav .nav-link {
+    color: rgba(255, 255, 255, .88) !important;
+    font-weight: 400;
+    padding: .4rem .75rem;
+    border-radius: var(--radius);
+    transition: background .18s, color .18s;
+}
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: var(--color-white) !important;
+    background-color: rgba(255, 255, 255, .12);
+}
+
+/* Кнопка входа */
+.navbar .btn-outline-light {
+    border-color: var(--color-bg);
+    color: var(--color-bg);
+    font-size: .85rem;
+    padding: .3rem .9rem;
+    border-radius: var(--radius);
+    transition: background .18s, color .18s;
+}
+.navbar .btn-outline-light:hover {
+    background-color: var(--color-bg);
+    color: var(--color-blue);
+}
+
+/* Имя и роль пользователя в шапке */
+.navbar-text {
+    color: rgba(235, 230, 214, .9) !important;
+    font-size: .88rem;
+}
+
+/* Телефон / telegram в шапке */
+.navbar-contacts {
+    color: rgba(235, 230, 214, .8);
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------- */
+/* 5. Основной контент                                                   */
+/* --------------------------------------------------------------------- */
+main.container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* Карточки */
+.card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.card-header {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+    font-weight: 700;
+    border-radius: var(--radius) var(--radius) 0 0 !important;
+    padding: .65rem 1.1rem;
+    border: none;
+}
+.card-body {
+    padding: 1.1rem 1.25rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 6. Таблицы                                                            */
+/* --------------------------------------------------------------------- */
+.table {
+    font-size: .88rem;
+    --bs-table-bg: var(--color-white);
+    --bs-table-striped-bg: var(--color-row-alt);
+    --bs-table-hover-bg: var(--color-row-hover);
+    border-color: var(--color-border);
+}
+.table thead.table-dark th,
+.table th {
+    background-color: var(--color-blue) !important;
+    color: var(--color-white) !important;
+    border-color: rgba(255,255,255,.18) !important;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: .6rem .75rem;
+}
+.table td {
+    vertical-align: middle;
+    padding: .55rem .75rem;
+    border-color: var(--color-border);
+}
+.table tbody tr:hover {
+    background-color: var(--color-row-hover);
+}
+
+/* Кликабельные строки */
 table.table-clickable tbody tr {
     cursor: pointer;
+    transition: background .15s;
+}
+
+/* --------------------------------------------------------------------- */
+/* 7. Кнопки                                                             */
+/* --------------------------------------------------------------------- */
+
+/* Основная — синяя */
+.btn-primary {
+    background-color: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+    font-weight: 700;
+    border-radius: var(--radius);
+    padding: .38rem .9rem;
+    transition: background .18s, border-color .18s, transform .1s;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #1a4f8a;
+    border-color: #1a4f8a;
+    color: var(--color-white);
+    transform: translateY(-1px);
+}
+.btn-primary:active {
+    background-color: #0f2d50;
+    border-color: #0f2d50;
+    transform: none;
+}
+
+/* Акцент — красная */
+.btn-danger,
+.btn-outline-danger {
+    --bs-btn-color: var(--color-red);
+    --bs-btn-border-color: var(--color-red);
+}
+.btn-danger {
+    background-color: var(--color-red);
+    border-color: var(--color-red);
+}
+.btn-danger:hover {
+    background-color: #a80810;
+    border-color: #a80810;
+}
+
+/* Вторичная */
+.btn-outline-primary {
+    color: var(--color-blue);
+    border-color: var(--color-blue);
+    border-radius: var(--radius);
+    font-weight: 700;
+    padding: .38rem .9rem;
+    transition: background .18s, color .18s;
+}
+.btn-outline-primary:hover {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.btn-outline-secondary {
+    color: var(--color-muted);
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+    padding: .38rem .9rem;
+    transition: background .18s, color .18s;
+}
+.btn-outline-secondary:hover {
+    background-color: var(--color-border);
+    color: var(--color-text);
+}
+
+/* Маленькие кнопки */
+.btn-sm {
+    font-size: .82rem;
+    padding: .28rem .7rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 8. Вкладки внутренней навигации                                       */
+/* --------------------------------------------------------------------- */
+.nav-tabs {
+    border-bottom: 2px solid var(--color-blue);
+    gap: .3rem;
+}
+.nav-tabs .nav-link {
+    color: var(--color-blue);
+    border: 1px solid transparent;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: .5rem 1.1rem;
+    font-weight: 700;
+    transition: background .15s, color .15s;
+}
+.nav-tabs .nav-link:hover {
+    background-color: var(--color-row-alt);
+    border-color: var(--color-border) var(--color-border) transparent;
+    color: var(--color-blue);
+}
+.nav-tabs .nav-link.active {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+    border-color: var(--color-blue);
+}
+
+/* --------------------------------------------------------------------- */
+/* 9. Формы и фильтры                                                    */
+/* --------------------------------------------------------------------- */
+.form-label {
+    font-weight: 700;
+    color: var(--color-blue);
+    font-size: .82rem;
+    margin-bottom: .2rem;
+}
+.form-control,
+.form-select,
+select,
+input[type="text"],
+input[type="date"],
+input[type="number"],
+textarea {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-family: 'PT Astra Sans', sans-serif;
+    font-size: .88rem;
+    padding: .38rem .7rem;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+}
+.form-control:focus,
+.form-select:focus,
+select:focus,
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 3px rgba(22, 62, 108, .15);
+    outline: none;
+}
+
+/* Форма фильтра в карточке */
+.card .card-body .row.g-2 select,
+.card .card-body .row.g-2 input {
+    display: block;
+}
+
+/* Параграфы форм (form.as_p) */
+form p label {
+    display: block;
+    font-weight: 700;
+    color: var(--color-blue);
+    margin-bottom: .18rem;
+    font-size: .88rem;
+}
+form p {
+    margin-bottom: .85rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 10. Пагинация                                                         */
+/* --------------------------------------------------------------------- */
+.pagination {
+    gap: .2rem;
+    margin-top: 1rem;
+}
+.page-item .page-link {
+    color: var(--color-blue);
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    border-radius: var(--radius) !important;
+    padding: .35rem .75rem;
+    font-size: .88rem;
+    transition: background .15s, color .15s;
+}
+.page-item.active .page-link {
+    background-color: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+}
+.page-item .page-link:hover {
+    background-color: var(--color-row-alt);
+    color: var(--color-blue);
+}
+
+/* --------------------------------------------------------------------- */
+/* 11. Уведомления (messages)                                            */
+/* --------------------------------------------------------------------- */
+.alert {
+    border-radius: var(--radius);
+    font-size: .9rem;
+}
+.alert-success {
+    background-color: #dff4e8;
+    border-color: #b6dfc7;
+    color: #1a5c35;
+}
+.alert-warning {
+    background-color: #fff4d6;
+    border-color: #f0d888;
+    color: #7a5900;
+}
+.alert-danger,
+.alert-error {
+    background-color: #fde8e8;
+    border-color: #f5b8b8;
+    color: #7a0a0a;
+}
+.alert-info {
+    background-color: #ddeef8;
+    border-color: #a9cfe8;
+    color: #1a4060;
+}
+
+/* --------------------------------------------------------------------- */
+/* 12. Страница входа                                                    */
+/* --------------------------------------------------------------------- */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-blue);
+    padding: 1.5rem;
+}
+.login-card {
+    background: var(--color-white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 2.5rem 2rem 2rem;
+    width: 100%;
+    max-width: 420px;
+}
+.login-logo {
+    display: block;
+    margin: 0 auto 1.5rem;
+    height: 56px;
+    width: auto;
+}
+.login-title {
+    text-align: center;
+    color: var(--color-blue);
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.login-hint {
+    color: var(--color-muted);
+    font-size: .82rem;
+    text-align: center;
+    margin-top: 1.1rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 13. Главная страница (search hero)                                    */
+/* --------------------------------------------------------------------- */
+.hero-section {
+    background: var(--color-blue);
+    color: var(--color-white);
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+.hero-section::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    background: url('../img/logo-blue.jpg') center/cover no-repeat;
+    opacity: .06;
+    pointer-events: none;
+}
+.hero-title {
+    color: var(--color-white);
+    font-size: 1.5rem;
+    margin-bottom: .5rem;
+}
+.hero-sub {
+    color: rgba(235, 230, 214, .85);
+    font-size: .95rem;
+    margin-bottom: 1.5rem;
+}
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    align-items: flex-end;
+}
+.search-form .search-input {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.35);
+    color: var(--color-white);
+    border-radius: var(--radius);
+    padding: .5rem .9rem;
+    font-size: .95rem;
+    font-family: 'PT Astra Sans', sans-serif;
+}
+.search-form .search-input::placeholder {
+    color: rgba(235,230,214,.55);
+}
+.search-form .search-input:focus {
+    border-color: var(--color-bg);
+    box-shadow: 0 0 0 3px rgba(235,230,214,.2);
+    background: rgba(255,255,255,.18);
+    outline: none;
+    color: var(--color-white);
+}
+.btn-search {
+    background-color: var(--color-red);
+    border: none;
+    color: var(--color-white);
+    font-weight: 700;
+    border-radius: var(--radius);
+    padding: .5rem 1.4rem;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: background .18s;
+}
+.btn-search:hover {
+    background-color: #a80810;
+}
+
+/* Карточка результата поиска */
+.search-result-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.search-result-card .card-header {
+    background: var(--color-blue);
+    color: var(--color-white);
+    font-weight: 700;
+    padding: .65rem 1.1rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 14. Карточка подробной информации (dl)                                */
+/* --------------------------------------------------------------------- */
+.detail-card .card-body dl.row dt {
+    font-weight: 700;
+    color: var(--color-blue);
+    font-size: .88rem;
+}
+.detail-card .card-body dl.row dd {
+    color: var(--color-text);
+    font-size: .88rem;
+}
+.detail-card .card-body dl.row dd .text-muted.small {
+    color: var(--color-muted) !important;
+    font-size: .78rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 15. Подвал (footer)                                                   */
+/* --------------------------------------------------------------------- */
+footer.site-footer {
+    background-color: var(--color-blue);
+    color: rgba(235, 230, 214, .8);
+    padding: 1.1rem 0;
+    margin-top: auto;
+}
+footer.site-footer a {
+    color: rgba(235, 230, 214, .9);
+    text-decoration: none;
+    transition: color .15s;
+}
+footer.site-footer a:hover {
+    color: var(--color-white);
+    text-decoration: underline;
+}
+footer.site-footer .footer-contacts {
+    font-size: .88rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* 16. Утилиты                                                           */
+/* --------------------------------------------------------------------- */
+.text-brand-blue { color: var(--color-blue); }
+.text-brand-red  { color: var(--color-red); }
+.bg-brand-blue   { background-color: var(--color-blue); }
+.bg-brand-bg     { background-color: var(--color-bg); }
+
+/* Разделитель между разделами подробной карточки */
+hr.section-divider {
+    border-color: var(--color-border);
+    margin: 1.25rem 0;
+}
+
+/* --------------------------------------------------------------------- */
+/* 17. Адаптивные корректировки                                          */
+/* --------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .navbar-logo { height: 30px; }
+    .hero-section { padding: 1.75rem 1.25rem; }
+    .hero-title { font-size: 1.25rem; }
+}
+
+@media (max-width: 767.98px) {
+    body { font-size: 14px; }
+    .hero-section { padding: 1.4rem 1rem; }
+    .hero-title { font-size: 1.1rem; }
+    .hero-section::after { display: none; }
+    .search-form .search-input,
+    .btn-search { width: 100%; }
+    .table { font-size: .8rem; }
+    .table th, .table td { padding: .4rem .5rem; }
+    .login-card { padding: 2rem 1.25rem 1.5rem; }
+    .detail-card .card-body dl.row dt,
+    .detail-card .card-body dl.row dd {
+        col-auto: unset;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .navbar-brand .navbar-site-name { display: none; }
+    .nav-tabs .nav-link { padding: .4rem .6rem; font-size: .82rem; }
 }

@@ -1,33 +1,33 @@
 {% extends 'base.html' %}
 
-{# Базовый шаблон внутренних страниц с навигацией по разделам. #}
-{# Дочерние шаблоны разделов ТО и рекламаций переопределяют блок section_content. #}
+{# Базовый шаблон внутренних страниц с вкладочной навигацией. #}
 
 {% block content %}
-    <!-- Навигация по внутренним разделам сервиса -->
-    <ul class="nav nav-tabs mb-3">
-        <!-- Раздел технических данных машин -->
-        <li class="nav-item">
-            <a class="nav-link{% if section == 'machines' %} active{% endif %}"
-               href="{% url 'machines:list' %}">
-                Технические данные
-            </a>
-        </li>
-        <!-- Раздел технического обслуживания -->
-        <li class="nav-item">
-            <a class="nav-link{% if section == 'maintenance' %} active{% endif %}"
-               href="{% url 'maintenance:list' %}">
-                ТО
-            </a>
-        </li>
-        <!-- Раздел рекламаций -->
-        <li class="nav-item">
-            <a class="nav-link{% if section == 'claims' %} active{% endif %}"
-               href="{% url 'claims:list' %}">
-                Рекламации
-            </a>
-        </li>
-    </ul>
-    <!-- Содержимое конкретного внутреннего раздела -->
-    {% block section_content %}{% endblock %}
+    <!-- Навигация по разделам -->
+    <div class="mt-3 mb-0">
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <a class="nav-link{% if section == 'machines' %} active{% endif %}"
+                   href="{% url 'machines:list' %}">
+                    Технические данные
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if section == 'maintenance' %} active{% endif %}"
+                   href="{% url 'maintenance:list' %}">
+                    ТО
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if section == 'claims' %} active{% endif %}"
+                   href="{% url 'claims:list' %}">
+                    Рекламации
+                </a>
+            </li>
+        </ul>
+    </div>
+    <!-- Содержимое раздела -->
+    <div class="mt-3">
+        {% block section_content %}{% endblock %}
+    </div>
 {% endblock %}
