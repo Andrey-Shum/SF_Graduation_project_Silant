@@ -24,3 +24,5 @@ class ClaimForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if machines is not None:
             self.fields['machine'].queryset = machines
+        # Поле даты восстановления необязательно: ремонт может быть не завершён.
+        self.fields['recovery_date'].required = False

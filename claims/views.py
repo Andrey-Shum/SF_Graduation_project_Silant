@@ -1,10 +1,31 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from accounts.permissions import can_add_claim, user_machines
+from accounts.permissions import (
+    can_add_claim,
+    is_manager,
+    machine_access_allowed,
+    manager_required,
+    user_machines,
+)
 from .forms import ClaimForm
 from .models import Claim
+
+
+def _available_claim(request, pk):
+    """Возвращает рекламацию при наличии доступа к её машине."""
+    claim = get_object_or_404(
+        Claim.objects.select_related(
+            'machine',
+            'failure_node',
+            'recovery_method',
+        ),
+        pk=pk,
+    )
+    if not machine_access_allowed(request.user, claim.machine):
+        return None
+    return claim
 
 
 @login_required
@@ -16,6 +37,20 @@ def claim_list(request):
     return render(request, 'claims/claim_list.html', {
         'claim_list': claims,
         'can_add': can_add_claim(request.user),
+        'is_manager': is_manager(request.user),
+        'section': 'claims',
+    })
+
+
+@login_required
+def claim_detail(request, pk):
+    """Страница подробной информации о рекламации."""
+    claim = _available_claim(request, pk)
+    if claim is None:
+        return redirect('accounts:login')
+    return render(request, 'claims/claim_detail.html', {
+        'claim': claim,
+        'is_manager': is_manager(request.user),
         'section': 'claims',
     })
 
@@ -26,6 +61,7 @@ def claim_create(request):
 
     Доступно сервисной организации и менеджеру; машина записи
     ограничивается машинами, закреплёнными за текущим пользователем.
+    Дата восстановления может отсутствовать, если ремонт не завершён.
     """
     if not can_add_claim(request.user):
         raise PermissionDenied('Добавление рекламаций вам недоступно.')
@@ -36,9 +72,40 @@ def claim_create(request):
         if not machines.filter(pk=record.machine_id).exists():
             raise PermissionDenied('Эта машина вам недоступна.')
         record.save()
-        return redirect('claims:list')
+        return redirect('claims:detail', pk=record.pk)
     return render(request, 'claims/claim_form.html', {
         'form': form,
         'title': 'Новая рекламация',
         'section': 'claims',
     })
+
+
+@login_required
+@manager_required
+def claim_update(request, pk):
+    """Редактирование рекламации — доступно только менеджеру."""
+    claim = get_object_or_404(Claim, pk=pk)
+    form = ClaimForm(
+        request.POST or None,
+        instance=claim,
+        machines=user_machines(request.user),
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('claims:detail', pk=claim.pk)
+    return render(request, 'claims/claim_form.html', {
+        'form': form,
+        'title': f'Редактирование рекламации {claim}',
+        'section': 'claims',
+    })
+
+
+@login_required
+@manager_required
+def claim_delete(request, pk):
+    """Удаление рекламации — доступно только менеджеру."""
+    claim = get_object_or_404(Claim, pk=pk)
+    if request.method == 'POST':
+        claim.delete()
+        return redirect('claims:list')
+    return redirect('claims:detail', pk=claim.pk)

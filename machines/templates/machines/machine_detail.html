@@ -110,8 +110,17 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between">
                 <span>Техническое обслуживание</span>
-                <a class="btn btn-primary btn-sm"
-                   href="{% url 'maintenance:create' %}">Добавить запись ТО</a>
+                <!-- Добавление записи ТО и переход к разделу ТО -->
+                {% if user_role == 'client' or user_role == 'service' or user_role == 'manager' %}
+                    <a class="btn btn-primary btn-sm"
+                       href="{% url 'maintenance:create' %}">
+                        Добавить запись ТО
+                    </a>
+                {% endif %}
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{% url 'maintenance:list' %}">
+                    Все записи ТО
+                </a>
             </div>
             <div class="card-body">
                 <table class="table table-striped mb-0">
@@ -142,14 +151,19 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between">
                 <span>Рекламации</span>
-                <!-- Добавление рекламации доступно сервисной организации
-                     и менеджеру -->
-                {% if user_role == 'service' or user_role == 'manager' %}
-                    <a class="btn btn-primary btn-sm"
-                       href="{% url 'claims:create' %}">
-                        Добавить рекламацию
+                <!-- Добавление рекламации и переход к разделу рекламаций -->
+                <div class="d-flex gap-2">
+                    {% if user_role == 'service' or user_role == 'manager' %}
+                        <a class="btn btn-primary btn-sm"
+                           href="{% url 'claims:create' %}">
+                            Добавить рекламацию
+                        </a>
+                    {% endif %}
+                    <a class="btn btn-outline-primary btn-sm"
+                       href="{% url 'claims:list' %}">
+                        Все рекламации
                     </a>
-                {% endif %}
+                </div>
             </div>
             <div class="card-body">
                 <table class="table table-striped mb-0">
@@ -168,8 +182,20 @@
                                 <td>{{ claim.failure_date }}</td>
                                 <td>{{ claim.failure_node }}</td>
                                 <td>{{ claim.recovery_method }}</td>
-                                <td>{{ claim.recovery_date }}</td>
-                                <td>{{ claim.downtime_days }}</td>
+                                <td>
+                                    {% if claim.recovery_date %}
+                                        {{ claim.recovery_date }}
+                                    {% else %}
+                                        Ремонт не завершён
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if claim.downtime_days is not None %}
+                                        {{ claim.downtime_days }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% empty %}
                             <tr><td colspan="5">Рекламаций нет.</td></tr>

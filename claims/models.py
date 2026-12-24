@@ -43,6 +43,8 @@ class Claim(models.Model):
         verbose_name='Использованные запасные части'
     )
     recovery_date = models.DateField(
+        null=True,
+        blank=True,
         verbose_name='Дата восстановления'
     )
 
@@ -60,6 +62,9 @@ class Claim(models.Model):
         """Время простоя машины в днях.
 
         Рассчитывается как разность между датой восстановления
-        и датой отказа.
+        и датой отказа. Если ремонт ещё не завершён и дата
+        восстановления не указана, возвращает None.
         """
+        if self.recovery_date is None:
+            return None
         return (self.recovery_date - self.failure_date).days

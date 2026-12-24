@@ -39,7 +39,12 @@
                         <td>{{ record.maintenance_type }}</td>
                         <td>{{ record.maintenance_date }}</td>
                         <td>{{ record.operating_hours }}</td>
-                        <td>{{ record.order_number }}</td>
+                        <!-- Переход на страницу подробной информации о ТО -->
+                        <td>
+                            <a href="{% url 'maintenance:detail' record.pk %}">
+                                {{ record.order_number }}
+                            </a>
+                        </td>
                         <td>{{ record.order_date }}</td>
                         <td>{{ record.service_organization }}</td>
                         <td>{{ record.service_company }}</td>

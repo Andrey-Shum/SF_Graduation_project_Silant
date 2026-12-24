@@ -1,1 +1,235 @@
-# Тесты приложения claims будут добавлены на следующих этапах разработки.
+import datetime
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from accounts.models import UserProfile
+from claims.models import Claim
+from machines.models import Machine
+from maintenance.models import Maintenance
+from references.models import Reference
+
+
+class ClaimAccessTestCase(TestCase):
+    """Проверка прав доступа к разделам ТО и рекламаций."""
+
+    def setUp(self):
+        """Создаёт тестовые справочники, пользователей и машины."""
+        def ref(entity, name):
+            return Reference.objects.create(entity=entity, name=name)
+
+        self.refs = {
+            'technique': ref('Модель техники', 'Аппарель'),
+            'engine': ref('Модель двигателя', 'Д-245'),
+            'transmission': ref('Модель трансмиссии', 'T-090'),
+            'drive': ref('Модель ведущего моста', 'МВ-45'),
+            'steer': ref('Модель управляемого моста', 'МУ-45'),
+            'mto': ref('Вид ТО', 'ТО-0'),
+            'node': ref('Узел отказа', 'Двигатель'),
+            'method': ref('Способ восстановления', 'Замена'),
+        }
+
+        def make_user(username, role=None):
+            user = User.objects.create_user(username, password='x')
+            if role:
+                UserProfile.objects.create(user=user, role=role)
+            return user
+
+        self.manager = make_user('t_manager', 'manager')
+        self.client_user = make_user('t_client', 'client')
+        self.service = make_user('t_service', 'service')
+
+        def make_machine(factory, client_pk, service_pk):
+            r = self.refs
+            return Machine.objects.create(
+                factory_number=factory,
+                technique_model=r['technique'], engine_model=r['engine'],
+                engine_number='ДВ-'+factory, transmission_model=r['transmission'],
+                transmission_number='ТР-'+factory, drive_axle_model=r['drive'],
+                drive_axle_number='МВ-'+factory, steering_axle_model=r['steer'],
+                steering_axle_number='МУ-'+factory, supply_contract_number='ДП-'+factory,
+                supply_contract_date=datetime.date(2024, 1, 10),
+                shipment_date=datetime.date(2024, 2, 1),
+                consignee='ООО Груз', operation_address='г. Москва',
+                equipment='Основная', client_id=client_pk,
+                service_company_id=service_pk,
+            )
+
+        self.machine_own = make_machine(
+            'ТО-100', self.client_user.pk, self.service.pk)
+        self.machine_other = make_machine(
+            'ТО-200', self.manager.pk, self.manager.pk)
+
+        self.record_own = Maintenance.objects.create(
+            machine=self.machine_own, maintenance_type=self.refs['mto'],
+            maintenance_date=datetime.date(2024, 3, 1), operating_hours=100,
+            order_number='ЗН-100', order_date=datetime.date(2024, 2, 25),
+            service_organization=self.service, service_company=self.service,
+        )
+        self.record_other = Maintenance.objects.create(
+            machine=self.machine_other, maintenance_type=self.refs['mto'],
+            maintenance_date=datetime.date(2024, 4, 1), operating_hours=200,
+            order_number='ЗН-200', order_date=datetime.date(2024, 3, 25),
+            service_organization=self.manager, service_company=self.manager,
+        )
+        self.claim_done = Claim.objects.create(
+            machine=self.machine_own,
+            failure_date=datetime.date(2024, 5, 1), operating_hours=300,
+            failure_node=self.refs['node'], failure_description='Поломка',
+            recovery_method=self.refs['method'], used_spare_parts='Прокладка',
+            recovery_date=datetime.date(2024, 5, 6),
+        )
+        self.claim_open = Claim.objects.create(
+            machine=self.machine_own,
+            failure_date=datetime.date(2024, 6, 1), operating_hours=350,
+            failure_node=self.refs['node'], failure_description='Не завершён',
+            recovery_method=self.refs['method'], used_spare_parts='',
+            recovery_date=None,
+        )
+        self.claim_other = Claim.objects.create(
+            machine=self.machine_other,
+            failure_date=datetime.date(2024, 7, 1), operating_hours=400,
+            failure_node=self.refs['node'], failure_description='Чужая поломка',
+            recovery_method=self.refs['method'], used_spare_parts='',
+            recovery_date=datetime.date(2024, 7, 3),
+        )
+
+    def test_downtime_days(self):
+        """Расчёт времени простоя: завершённый и незавершённый ремонт."""
+        self.assertEqual(self.claim_done.downtime_days, 5)
+        self.assertIsNone(self.claim_open.downtime_days)
+
+    def test_guest_redirects(self):
+        """Гость не имеет доступа к разделам ТО и рекламаций."""
+        self.assertEqual(self.client.get('/maintenance/').status_code, 302)
+        self.assertEqual(self.client.get('/claims/').status_code, 302)
+
+    def test_client_access(self):
+        """Клиент: видит только свои записи, не может редактировать/удалять."""
+        self.client.login(username='t_client', password='x')
+        # Список ТО
+        content = self.client.get('/maintenance/').content.decode('utf-8')
+        self.assertIn('ЗН-100', content)
+        self.assertNotIn('ЗН-200', content)
+        # Страница своей записи ТО
+        self.assertEqual(
+            self.client.get(f'/maintenance/{self.record_own.pk}/').status_code, 200)
+        # Чужая запись ТО — редирект
+        self.assertEqual(
+            self.client.get(f'/maintenance/{self.record_other.pk}/').status_code, 302)
+        # Список рекламаций
+        content = self.client.get('/claims/').content.decode('utf-8')
+        self.assertIn('Поломка', content)
+        self.assertNotIn('Чужая поломка', content)
+        self.assertIn('Ремонт не завершён', content)
+        # Страница своей рекламации
+        self.assertEqual(
+            self.client.get(f'/claims/{self.claim_done.pk}/').status_code, 200)
+        # Чужая рекламация — редирект
+        self.assertEqual(
+            self.client.get(f'/claims/{self.claim_other.pk}/').status_code, 302)
+        # Редактирование и удаление запрещены
+        self.assertEqual(
+            self.client.get(f'/maintenance/{self.record_own.pk}/edit/').status_code, 403)
+        self.assertEqual(
+            self.client.get(f'/claims/{self.claim_done.pk}/edit/').status_code, 403)
+        self.assertEqual(
+            self.client.post(f'/maintenance/{self.record_own.pk}/delete/').status_code, 403)
+        self.assertEqual(
+            self.client.post(f'/claims/{self.claim_done.pk}/delete/').status_code, 403)
+        # Добавление ТО разрешено, рекламации — нет
+        self.assertEqual(self.client.get('/maintenance/create/').status_code, 200)
+        self.assertEqual(self.client.get('/claims/create/').status_code, 403)
+
+    def test_service_add_claim_no_recovery_date(self):
+        """Сервисная организация: добавление рекламации без даты восстановления."""
+        self.client.login(username='t_service', password='x')
+        response = self.client.post('/claims/create/', {
+            'machine': self.machine_own.pk,
+            'failure_date': '2024-08-01',
+            'operating_hours': 450,
+            'failure_node': self.refs['node'].pk,
+            'failure_description': 'Новая поломка',
+            'recovery_method': self.refs['method'].pk,
+            'used_spare_parts': 'Фильтр',
+        })
+        self.assertEqual(response.status_code, 302)
+        claim = Claim.objects.get(failure_description='Новая поломка')
+        self.assertIsNone(claim.recovery_date)
+        self.assertIsNone(claim.downtime_days)
+
+    def test_service_cannot_edit_or_delete(self):
+        """Сервисная организация: не может редактировать и удалять записи."""
+        self.client.login(username='t_service', password='x')
+        self.assertEqual(
+            self.client.get(f'/claims/{self.claim_done.pk}/edit/').status_code, 403)
+        self.assertEqual(
+            self.client.post(f'/claims/{self.claim_done.pk}/delete/').status_code, 403)
+
+    def test_manager_crud(self):
+        """Менеджер: полный CRUD для записей ТО и рекламаций."""
+        self.client.login(username='t_manager', password='x')
+        # Видит все ТО
+        content = self.client.get('/maintenance/').content.decode('utf-8')
+        self.assertIn('ЗН-100', content)
+        self.assertIn('ЗН-200', content)
+        # Редактирование ТО
+        response = self.client.post(
+            f'/maintenance/{self.record_other.pk}/edit/', {
+                'machine': self.machine_other.pk,
+                'maintenance_type': self.refs['mto'].pk,
+                'maintenance_date': '2024-04-10',
+                'operating_hours': 220,
+                'order_number': 'ЗН-200-ИЗМ',
+                'order_date': '2024-04-05',
+            })
+        self.assertEqual(response.status_code, 302)
+        self.record_other.refresh_from_db()
+        self.assertEqual(self.record_other.order_number, 'ЗН-200-ИЗМ')
+        # Редактирование рекламации — изменение даты восстановления
+        response = self.client.post(
+            f'/claims/{self.claim_done.pk}/edit/', {
+                'machine': self.machine_own.pk,
+                'failure_date': '2024-05-01',
+                'operating_hours': 300,
+                'failure_node': self.refs['node'].pk,
+                'failure_description': 'Поломка',
+                'recovery_method': self.refs['method'].pk,
+                'used_spare_parts': 'Прокладка',
+                'recovery_date': '2024-05-08',
+            })
+        self.assertEqual(response.status_code, 302)
+        self.claim_done.refresh_from_db()
+        self.assertEqual(self.claim_done.downtime_days, 7)
+        # Завершение незакрытого ремонта
+        response = self.client.post(
+            f'/claims/{self.claim_open.pk}/edit/', {
+                'machine': self.machine_own.pk,
+                'failure_date': '2024-06-01',
+                'operating_hours': 350,
+                'failure_node': self.refs['node'].pk,
+                'failure_description': 'Не завершён',
+                'recovery_method': self.refs['method'].pk,
+                'used_spare_parts': '',
+                'recovery_date': '2024-06-10',
+            })
+        self.assertEqual(response.status_code, 302)
+        self.claim_open.refresh_from_db()
+        self.assertEqual(self.claim_open.downtime_days, 9)
+        # Удаление записей
+        self.assertEqual(
+            self.client.post(
+                f'/maintenance/{self.record_other.pk}/delete/').status_code, 302)
+        self.assertFalse(
+            Maintenance.objects.filter(pk=self.record_other.pk).exists())
+        self.assertEqual(
+            self.client.post(
+                f'/claims/{self.claim_other.pk}/delete/').status_code, 302)
+        self.assertFalse(
+            Claim.objects.filter(pk=self.claim_other.pk).exists())
+        # GET-удаление не выполняет удаление
+        self.assertEqual(
+            self.client.get(
+                f'/claims/{self.claim_done.pk}/delete/').status_code, 302)
+        self.assertTrue(
+            Claim.objects.filter(pk=self.claim_done.pk).exists())
