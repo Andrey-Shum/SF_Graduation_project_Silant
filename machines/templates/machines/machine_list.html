@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Силант — машины{% endblock %}
+
+{% block content %}
+    <!-- Заголовок страницы списка машин -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Машины</h1>
+        <!-- Создание машины доступно только менеджеру -->
+        {% if is_manager %}
+            <a class="btn btn-primary btn-sm"
+               href="{% url 'machines:create' %}">Добавить машину</a>
+        {% endif %}
+    </div>
+    <!-- Таблица машин с ограничением состава данных для гостя -->
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Заводской номер</th>
+                    <th>Модель техники</th>
+                    <th>Модель двигателя</th>
+                    <th>Дата отгрузки</th>
+                    <!-- Данные о клиенте и сервисной организации
+                         скрыты от гостя -->
+                    {% if user.is_authenticated %}
+                        <th>Клиент</th>
+                        <th>Сервисная организация</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for machine in machines %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'machines:detail' machine.pk %}">
+                                {{ machine.factory_number }}
+                            </a>
+                        </td>
+                        <td>{{ machine.technique_model }}</td>
+                        <td>{{ machine.engine_model }}</td>
+                        <td>{{ machine.shipment_date }}</td>
+                        {% if user.is_authenticated %}
+                            <td>{{ machine.client }}</td>
+                            <td>{{ machine.service_company }}</td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            Доступных машин не найдено.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -35,21 +35,63 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/">Главная</a>
                     </li>
+                    <!-- Список машин доступен всем ролям, включая гостя -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'machines:list' %}">Машины</a>
+                    </li>
+                    <!-- Записи ТО и рекламации доступны только
+                         авторизованным пользователям -->
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{% url 'maintenance:list' %}">
+                                Техническое обслуживание
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{% url 'claims:list' %}">
+                                Рекламации
+                            </a>
+                        </li>
+                        <!-- Управление данными и справочниками доступно
+                             менеджеру -->
+                        {% if user_role == 'manager' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/">
+                                    Администрирование
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
                 </ul>
                 <!-- Блок авторизации и управления аккаунтом -->
                 <div class="d-flex align-items-lg-center gap-2">
                     <!-- Элементы меню для авторизованного пользователя -->
                     {% if user.is_authenticated %}
-                        <!-- Имя авторизованного пользователя -->
+                        <!-- Имя и роль авторизованного пользователя -->
                         <span class="navbar-text text-white">
                             {{ user.get_full_name|default:user.username }}
+                            ({{ user_role_label }})
                         </span>
-                        <!-- Выход из аккаунта -->
-                        <a class="btn btn-outline-light btn-sm" href="#">Выйти</a>
+                        <!-- Выход выполняется POST-запросом с CSRF-токеном -->
+                        <form method="post"
+                              action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-outline-light btn-sm">
+                                Выйти
+                            </button>
+                        </form>
                     <!-- Элементы меню для неавторизованного пользователя -->
                     {% else %}
-                        <!-- Переход на страницу входа -->
-                        <a class="btn btn-outline-light btn-sm" href="#">Войти</a>
+                        <!-- Роль гостя и переход на страницу входа -->
+                        <span class="navbar-text text-white">
+                            Роль: {{ user_role_label }}
+                        </span>
+                        <a class="btn btn-outline-light btn-sm"
+                           href="{% url 'accounts:login' %}">Войти</a>
                     {% endif %}
                 </div>
             </div>

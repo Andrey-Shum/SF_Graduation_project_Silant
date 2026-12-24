@@ -71,6 +71,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # Роль текущего пользователя для интерфейса.
+                'accounts.context_processors.user_role',
             ],
         },
     },
@@ -127,3 +129,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Default primary key field type (Тип поля первичного ключа по умолчанию)
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Настройки авторизации.
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:home'
+LOGOUT_REDIRECT_URL = 'accounts:home'

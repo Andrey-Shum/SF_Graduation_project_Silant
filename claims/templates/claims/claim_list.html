@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Силант — рекламации{% endblock %}
+
+{% block content %}
+    <!-- Заголовок страницы списка рекламаций -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Рекламации</h1>
+        <!-- Добавление рекламации доступно сервисной организации
+             и менеджеру -->
+        {% if can_add %}
+            <a class="btn btn-primary btn-sm"
+               href="{% url 'claims:create' %}">Добавить рекламацию</a>
+        {% endif %}
+    </div>
+    <!-- Таблица рекламаций -->
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Машина</th>
+                    <th>Дата отказа</th>
+                    <th>Наработка, моточасы</th>
+                    <th>Узел отказа</th>
+                    <th>Описание неисправности</th>
+                    <th>Способ восстановления</th>
+                    <th>Дата восстановления</th>
+                    <th>Время простоя, дни</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claim_list %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'machines:detail' claim.machine.pk %}">
+                                {{ claim.machine }}
+                            </a>
+                        </td>
+                        <td>{{ claim.failure_date }}</td>
+                        <td>{{ claim.operating_hours }}</td>
+                        <td>{{ claim.failure_node }}</td>
+                        <td>{{ claim.failure_description|truncatechars:60 }}</td>
+                        <td>{{ claim.recovery_method }}</td>
+                        <td>{{ claim.recovery_date }}</td>
+                        <td>{{ claim.downtime_days }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Рекламаций не найдено.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

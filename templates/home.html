@@ -5,9 +5,40 @@
 {% block content %}
     <!-- Заголовок главной страницы -->
     <h1 class="h3 mb-3">Сервис учёта вилочных погрузчиков «Силант»</h1>
-    <!-- Описание назначения сервиса -->
-    <p class="text-muted">
-        Здесь будет вестись учёт машин, технического обслуживания и рекламаций.
-        Разделы будут добавлены на следующих этапах разработки.
-    </p>
+    <!-- Текущая роль пользователя -->
+    <p class="text-muted">Ваша роль: {{ user_role_label }}.</p>
+    <!-- Ссылки на разделы, доступные текущей роли -->
+    <ul class="list-group">
+        <li class="list-group-item">
+            <a href="{% url 'machines:list' %}">Машины</a>
+            — доступные вам машины
+        </li>
+        {% if user.is_authenticated %}
+            <li class="list-group-item">
+                <a href="{% url 'maintenance:list' %}">
+                    Техническое обслуживание
+                </a>
+                — записи ТО по доступным машинам
+            </li>
+            <li class="list-group-item">
+                <a href="{% url 'claims:list' %}">Рекламации</a>
+                — рекламации по доступным машинам
+            </li>
+        {% endif %}
+        {% if user_role == 'manager' %}
+            <li class="list-group-item">
+                <a href="/admin/">Администрирование</a>
+                — управление данными и справочниками
+            </li>
+        {% endif %}
+    </ul>
+    <!-- Подсказка для гостя -->
+    {% if not user.is_authenticated %}
+        <p class="mt-3 text-muted">
+            Гостю доступны только ограниченные технические данные машин.
+            Для просмотра ТО и рекламаций войдите в аккаунт.
+        </p>
+        <a class="btn btn-primary"
+           href="{% url 'accounts:login' %}">Войти</a>
+    {% endif %}
 {% endblock %}
