@@ -22,6 +22,7 @@ def maintenance_list(request):
     return render(request, 'maintenance/maintenance_list.html', {
         'maintenance_list': records,
         'can_add': can_add_maintenance(request.user),
+        'section': 'maintenance',
     })
 
 
@@ -49,4 +50,5 @@ def maintenance_create(request):
     return render(request, 'maintenance/maintenance_form.html', {
         'form': form,
         'title': 'Новая запись ТО',
+        'section': 'maintenance',
     })

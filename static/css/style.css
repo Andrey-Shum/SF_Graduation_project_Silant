@@ -2,3 +2,8 @@
 body {
     background-color: #f8f9fa;
 }
+
+/* Строки таблиц машин ведут себя как ссылки: переход на карточку. */
+table.table-clickable tbody tr {
+    cursor: pointer;
+}

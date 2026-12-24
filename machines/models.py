@@ -98,7 +98,7 @@ class Machine(models.Model):
     )
 
     class Meta:
-        ordering = ['factory_number']
+        ordering = ['-shipment_date']
         verbose_name = 'Машина'
         verbose_name_plural = 'Машины'
 

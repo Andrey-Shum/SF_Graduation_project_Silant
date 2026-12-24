@@ -1,8 +1,8 @@
-{% extends 'base.html' %}
+{% extends 'internal_base.html' %}
 
 {% block title %}Силант — машина {{ machine }}{% endblock %}
 
-{% block content %}
+{% block section_content %}
     <!-- Заголовок карточки машины -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Машина {{ machine.factory_number }}</h1>
@@ -14,34 +14,99 @@
             </a>
         {% endif %}
     </div>
-    <!-- Технические данные машины, доступные всем ролям -->
+    <!-- Поля 1–10 сущности Machine со связанными справочными значениями -->
     <div class="card mb-4">
         <div class="card-header">Технические данные</div>
         <div class="card-body">
             <dl class="row mb-0">
+                <dt class="col-sm-5">Заводской номер</dt>
+                <dd class="col-sm-7">{{ machine.factory_number }}</dd>
                 <dt class="col-sm-5">Модель техники</dt>
-                <dd class="col-sm-7">{{ machine.technique_model }}</dd>
+                <dd class="col-sm-7">
+                    {{ machine.technique_model.name }}
+                    {% if machine.technique_model.description %}
+                        <div class="text-muted small">
+                            {{ machine.technique_model.description }}
+                        </div>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-5">Модель двигателя</dt>
-                <dd class="col-sm-7">{{ machine.engine_model }}</dd>
+                <dd class="col-sm-7">
+                    {{ machine.engine_model.name }}
+                    {% if machine.engine_model.description %}
+                        <div class="text-muted small">
+                            {{ machine.engine_model.description }}
+                        </div>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-5">Номер двигателя</dt>
                 <dd class="col-sm-7">{{ machine.engine_number }}</dd>
                 <dt class="col-sm-5">Модель трансмиссии</dt>
-                <dd class="col-sm-7">{{ machine.transmission_model }}</dd>
+                <dd class="col-sm-7">
+                    {{ machine.transmission_model.name }}
+                    {% if machine.transmission_model.description %}
+                        <div class="text-muted small">
+                            {{ machine.transmission_model.description }}
+                        </div>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-5">Номер трансмиссии</dt>
                 <dd class="col-sm-7">{{ machine.transmission_number }}</dd>
                 <dt class="col-sm-5">Модель ведущего моста</dt>
-                <dd class="col-sm-7">{{ machine.drive_axle_model }}</dd>
+                <dd class="col-sm-7">
+                    {{ machine.drive_axle_model.name }}
+                    {% if machine.drive_axle_model.description %}
+                        <div class="text-muted small">
+                            {{ machine.drive_axle_model.description }}
+                        </div>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-5">Номер ведущего моста</dt>
                 <dd class="col-sm-7">{{ machine.drive_axle_number }}</dd>
                 <dt class="col-sm-5">Модель управляемого моста</dt>
-                <dd class="col-sm-7">{{ machine.steering_axle_model }}</dd>
+                <dd class="col-sm-7">
+                    {{ machine.steering_axle_model.name }}
+                    {% if machine.steering_axle_model.description %}
+                        <div class="text-muted small">
+                            {{ machine.steering_axle_model.description }}
+                        </div>
+                    {% endif %}
+                </dd>
                 <dt class="col-sm-5">Номер управляемого моста</dt>
                 <dd class="col-sm-7">{{ machine.steering_axle_number }}</dd>
             </dl>
         </div>
     </div>
-    <!-- Разделы ТО и рекламаций скрыты от гостя -->
-    {% if maintenance_list is not None %}
+    <!-- Полные характеристики доступны авторизованным пользователям -->
+    {% if user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-header">
+                Договор поставки и эксплуатация
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Номер договора поставки</dt>
+                    <dd class="col-sm-7">
+                        {{ machine.supply_contract_number }}
+                    </dd>
+                    <dt class="col-sm-5">Дата договора поставки</dt>
+                    <dd class="col-sm-7">{{ machine.supply_contract_date }}</dd>
+                    <dt class="col-sm-5">Дата отгрузки</dt>
+                    <dd class="col-sm-7">{{ machine.shipment_date }}</dd>
+                    <dt class="col-sm-5">Грузополучатель</dt>
+                    <dd class="col-sm-7">{{ machine.consignee }}</dd>
+                    <dt class="col-sm-5">Адрес эксплуатации</dt>
+                    <dd class="col-sm-7">{{ machine.operation_address }}</dd>
+                    <dt class="col-sm-5">Комплектация</dt>
+                    <dd class="col-sm-7">{{ machine.equipment }}</dd>
+                    <dt class="col-sm-5">Клиент</dt>
+                    <dd class="col-sm-7">{{ machine.client }}</dd>
+                    <dt class="col-sm-5">Сервисная организация</dt>
+                    <dd class="col-sm-7">{{ machine.service_company }}</dd>
+                </dl>
+            </div>
+        </div>
+        <!-- Записи технического обслуживания машины -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between">
                 <span>Техническое обслуживание</span>
@@ -73,6 +138,7 @@
                 </table>
             </div>
         </div>
+        <!-- Рекламации машины -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between">
                 <span>Рекламации</span>

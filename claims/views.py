@@ -16,6 +16,7 @@ def claim_list(request):
     return render(request, 'claims/claim_list.html', {
         'claim_list': claims,
         'can_add': can_add_claim(request.user),
+        'section': 'claims',
     })
 
 
@@ -39,4 +40,5 @@ def claim_create(request):
     return render(request, 'claims/claim_form.html', {
         'form': form,
         'title': 'Новая рекламация',
+        'section': 'claims',
     })

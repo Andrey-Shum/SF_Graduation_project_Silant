@@ -1,27 +1,31 @@
-{% extends 'base.html' %}
+{% extends 'internal_base.html' %}
 
-{% block title %}Силант — машины{% endblock %}
+{% block title %}Силант — технические данные{% endblock %}
 
-{% block content %}
-    <!-- Заголовок страницы списка машин -->
+{% block section_content %}
+    <!-- Заголовок раздела технических данных -->
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Машины</h1>
+        <h1 class="h3 mb-0">Технические данные</h1>
         <!-- Создание машины доступно только менеджеру -->
         {% if is_manager %}
             <a class="btn btn-primary btn-sm"
                href="{% url 'machines:create' %}">Добавить машину</a>
         {% endif %}
     </div>
-    <!-- Таблица машин с ограничением состава данных для гостя -->
+    <!-- Таблица машин: строка ведёт на карточку машины -->
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table table-striped table-hover table-clickable align-middle">
             <thead class="table-dark">
                 <tr>
                     <th>Заводской номер</th>
                     <th>Модель техники</th>
                     <th>Модель двигателя</th>
+                    <th>Номер двигателя</th>
+                    <th>Модель трансмиссии</th>
+                    <th>Модель ведущего моста</th>
+                    <th>Модель управляемого моста</th>
                     <th>Дата отгрузки</th>
-                    <!-- Данные о клиенте и сервисной организации
+                    <!-- Столбцы клиента и сервисной организации
                          скрыты от гостя -->
                     {% if user.is_authenticated %}
                         <th>Клиент</th>
@@ -31,14 +35,16 @@
             </thead>
             <tbody>
                 {% for machine in machines %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'machines:detail' machine.pk %}">
-                                {{ machine.factory_number }}
-                            </a>
-                        </td>
+                    <!-- Переход на страницу машины при нажатии на строку -->
+                    <tr data-href="{% url 'machines:detail' machine.pk %}"
+                        onclick="window.location.href=this.dataset.href;">
+                        <td>{{ machine.factory_number }}</td>
                         <td>{{ machine.technique_model }}</td>
                         <td>{{ machine.engine_model }}</td>
+                        <td>{{ machine.engine_number }}</td>
+                        <td>{{ machine.transmission_model }}</td>
+                        <td>{{ machine.drive_axle_model }}</td>
+                        <td>{{ machine.steering_axle_model }}</td>
                         <td>{{ machine.shipment_date }}</td>
                         {% if user.is_authenticated %}
                             <td>{{ machine.client }}</td>
@@ -47,12 +53,43 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6">
-                            Доступных машин не найдено.
-                        </td>
+                        <td colspan="10">Доступных машин не найдено.</td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    <!-- Пагинация списка машин -->
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav aria-label="Страницы списка машин">
+            <ul class="pagination">
+                <!-- Переход к предыдущей странице -->
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.previous_page_number }}">
+                            Назад
+                        </a>
+                    </li>
+                {% endif %}
+                <!-- Номера страниц списка -->
+                {% for page_number in page_obj.paginator.page_range %}
+                    <li class="page-item{% if page_number == page_obj.number %} active{% endif %}">
+                        <a class="page-link" href="?page={{ page_number }}">
+                            {{ page_number }}
+                        </a>
+                    </li>
+                {% endfor %}
+                <!-- Переход к следующей странице -->
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ page_obj.next_page_number }}">
+                            Вперёд
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
 {% endblock %}
