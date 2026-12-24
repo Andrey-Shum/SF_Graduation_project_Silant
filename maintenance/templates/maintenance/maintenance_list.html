@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Силант — техническое обслуживание{% endblock %}
+
+{% block content %}
+    <!-- Заголовок страницы списка ТО -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Техническое обслуживание</h1>
+        <!-- Добавление записи ТО доступно клиенту, сервисной организации
+             и менеджеру -->
+        {% if can_add %}
+            <a class="btn btn-primary btn-sm"
+               href="{% url 'maintenance:create' %}">Добавить запись ТО</a>
+        {% endif %}
+    </div>
+    <!-- Таблица записей ТО -->
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Машина</th>
+                    <th>Вид ТО</th>
+                    <th>Дата проведения</th>
+                    <th>Наработка, моточасы</th>
+                    <th>Номер заказ-наряда</th>
+                    <th>Дата заказ-наряда</th>
+                    <th>Организация, проводившая ТО</th>
+                    <th>Сервисная компания</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in maintenance_list %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'machines:detail' record.machine.pk %}">
+                                {{ record.machine }}
+                            </a>
+                        </td>
+                        <td>{{ record.maintenance_type }}</td>
+                        <td>{{ record.maintenance_date }}</td>
+                        <td>{{ record.operating_hours }}</td>
+                        <td>{{ record.order_number }}</td>
+                        <td>{{ record.order_date }}</td>
+                        <td>{{ record.service_organization }}</td>
+                        <td>{{ record.service_company }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">Записей ТО не найдено.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

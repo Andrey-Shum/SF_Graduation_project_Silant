@@ -1,6 +1,12 @@
+from django.urls import path
+
+from . import views
+
 app_name = 'maintenance'
 
 urlpatterns = [
-    # Маршруты приложения maintenance будут добавлены на следующих этапах
-    # разработки.
+    # Список записей ТО, доступных текущему пользователю.
+    path('', views.maintenance_list, name='list'),
+    # Добавление записи ТО.
+    path('create/', views.maintenance_create, name='create'),
 ]

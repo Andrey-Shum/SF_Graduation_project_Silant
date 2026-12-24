@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Силант — машина {{ machine }}{% endblock %}
+
+{% block content %}
+    <!-- Заголовок карточки машины -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Машина {{ machine.factory_number }}</h1>
+        <!-- Редактирование доступно только менеджеру -->
+        {% if is_manager %}
+            <a class="btn btn-outline-primary btn-sm"
+               href="{% url 'machines:update' machine.pk %}">
+                Редактировать
+            </a>
+        {% endif %}
+    </div>
+    <!-- Технические данные машины, доступные всем ролям -->
+    <div class="card mb-4">
+        <div class="card-header">Технические данные</div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Модель техники</dt>
+                <dd class="col-sm-7">{{ machine.technique_model }}</dd>
+                <dt class="col-sm-5">Модель двигателя</dt>
+                <dd class="col-sm-7">{{ machine.engine_model }}</dd>
+                <dt class="col-sm-5">Номер двигателя</dt>
+                <dd class="col-sm-7">{{ machine.engine_number }}</dd>
+                <dt class="col-sm-5">Модель трансмиссии</dt>
+                <dd class="col-sm-7">{{ machine.transmission_model }}</dd>
+                <dt class="col-sm-5">Номер трансмиссии</dt>
+                <dd class="col-sm-7">{{ machine.transmission_number }}</dd>
+                <dt class="col-sm-5">Модель ведущего моста</dt>
+                <dd class="col-sm-7">{{ machine.drive_axle_model }}</dd>
+                <dt class="col-sm-5">Номер ведущего моста</dt>
+                <dd class="col-sm-7">{{ machine.drive_axle_number }}</dd>
+                <dt class="col-sm-5">Модель управляемого моста</dt>
+                <dd class="col-sm-7">{{ machine.steering_axle_model }}</dd>
+                <dt class="col-sm-5">Номер управляемого моста</dt>
+                <dd class="col-sm-7">{{ machine.steering_axle_number }}</dd>
+            </dl>
+        </div>
+    </div>
+    <!-- Разделы ТО и рекламаций скрыты от гостя -->
+    {% if maintenance_list is not None %}
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <span>Техническое обслуживание</span>
+                <a class="btn btn-primary btn-sm"
+                   href="{% url 'maintenance:create' %}">Добавить запись ТО</a>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Вид ТО</th>
+                            <th>Дата проведения</th>
+                            <th>Наработка, моточасы</th>
+                            <th>Номер заказ-наряда</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in maintenance_list %}
+                            <tr>
+                                <td>{{ record.maintenance_type }}</td>
+                                <td>{{ record.maintenance_date }}</td>
+                                <td>{{ record.operating_hours }}</td>
+                                <td>{{ record.order_number }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4">Записей ТО нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <span>Рекламации</span>
+                <!-- Добавление рекламации доступно сервисной организации
+                     и менеджеру -->
+                {% if user_role == 'service' or user_role == 'manager' %}
+                    <a class="btn btn-primary btn-sm"
+                       href="{% url 'claims:create' %}">
+                        Добавить рекламацию
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Дата отказа</th>
+                            <th>Узел отказа</th>
+                            <th>Способ восстановления</th>
+                            <th>Дата восстановления</th>
+                            <th>Время простоя, дни</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for claim in claim_list %}
+                            <tr>
+                                <td>{{ claim.failure_date }}</td>
+                                <td>{{ claim.failure_node }}</td>
+                                <td>{{ claim.recovery_method }}</td>
+                                <td>{{ claim.recovery_date }}</td>
+                                <td>{{ claim.downtime_days }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5">Рекламаций нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
