@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db import models
 
 from machines.models import Machine
@@ -54,6 +55,7 @@ class Claim(models.Model):
         return f'Рекламация {self.machine} от {self.failure_date}'
 
     @property
+    @admin.display(description='Время простоя, дни')
     def downtime_days(self):
         """Время простоя машины в днях.
 

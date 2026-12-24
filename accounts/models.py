@@ -34,6 +34,7 @@ class UserProfile(models.Model):
     )
 
     class Meta:
+        ordering = ['user__username']
         verbose_name = 'Профиль пользователя'
         verbose_name_plural = 'Профили пользователей'
 
