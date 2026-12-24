@@ -1,1 +1,63 @@
-# Модели приложения claims будут добавлены на следующих этапах разработки.
+from django.db import models
+
+from machines.models import Machine
+from references.models import Reference
+
+
+class Claim(models.Model):
+    """Рекламация по машине.
+
+    Для одной машины может существовать несколько рекламаций.
+    """
+
+    machine = models.ForeignKey(
+        Machine,
+        on_delete=models.CASCADE,
+        related_name='claims',
+        verbose_name='Машина'
+    )
+    failure_date = models.DateField(
+        verbose_name='Дата отказа'
+    )
+    operating_hours = models.PositiveIntegerField(
+        verbose_name='Наработка, моточасы'
+    )
+    failure_node = models.ForeignKey(
+        Reference,
+        on_delete=models.PROTECT,
+        related_name='failure_claims',
+        verbose_name='Узел отказа'
+    )
+    failure_description = models.TextField(
+        verbose_name='Описание неисправности'
+    )
+    recovery_method = models.ForeignKey(
+        Reference,
+        on_delete=models.PROTECT,
+        related_name='recovery_claims',
+        verbose_name='Способ восстановления'
+    )
+    used_spare_parts = models.TextField(
+        blank=True,
+        verbose_name='Использованные запасные части'
+    )
+    recovery_date = models.DateField(
+        verbose_name='Дата восстановления'
+    )
+
+    class Meta:
+        ordering = ['-failure_date']
+        verbose_name = 'Рекламация'
+        verbose_name_plural = 'Рекламации'
+
+    def __str__(self):
+        return f'Рекламация {self.machine} от {self.failure_date}'
+
+    @property
+    def downtime_days(self):
+        """Время простоя машины в днях.
+
+        Рассчитывается как разность между датой восстановления
+        и датой отказа.
+        """
+        return (self.recovery_date - self.failure_date).days
