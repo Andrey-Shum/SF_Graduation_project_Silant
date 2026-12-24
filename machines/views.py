@@ -9,6 +9,7 @@ from accounts.permissions import (
     manager_required,
     user_machines,
 )
+from .filters import MachineFilter
 from .forms import MachineForm
 from .models import Machine
 
@@ -22,8 +23,10 @@ def machine_list(request):
     Записи сортируются по дате отгрузки с завода (сначала новые),
     список разбивается на страницы. Гость получает сокращённый набор
     столбцов, роли клиента и сервисной организации — только свои машины.
+    Фильтрация выполняется по GET-параметрам; при наличии фильтров
+    они сохраняются в URL и совместимы с пагинацией.
     """
-    machines = user_machines(request.user).select_related(
+    base_qs = user_machines(request.user).select_related(
         'technique_model',
         'engine_model',
         'transmission_model',
@@ -32,12 +35,14 @@ def machine_list(request):
         'client',
         'service_company',
     ).order_by('-shipment_date')
-    paginator = Paginator(machines, MACHINES_PER_PAGE)
+    machine_filter = MachineFilter(request.GET or None, queryset=base_qs)
+    paginator = Paginator(machine_filter.qs, MACHINES_PER_PAGE)
     page = paginator.get_page(request.GET.get('page'))
     return render(request, 'machines/machine_list.html', {
         'page_obj': page,
         'machines': page.object_list,
         'is_manager': is_manager(request.user),
+        'filter': machine_filter,
         'section': 'machines',
     })
 

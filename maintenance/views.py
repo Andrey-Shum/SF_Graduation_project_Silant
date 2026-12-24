@@ -10,6 +10,7 @@ from accounts.permissions import (
     user_machines,
 )
 from machines.models import Machine
+from .filters import MaintenanceFilter
 from .forms import MaintenanceForm
 from .models import Maintenance
 
@@ -32,8 +33,12 @@ def _available_record(request, pk):
 
 @login_required
 def maintenance_list(request):
-    """Список записей ТО по машинам, доступным текущему пользователю."""
-    records = Maintenance.objects.filter(
+    """Список записей ТО по машинам, доступным текущему пользователю.
+
+    Фильтрация выполняется через GET-параметры, права доступа
+    соблюдаются на уровне базового queryset до применения фильтра.
+    """
+    base_qs = Maintenance.objects.filter(
         machine__in=user_machines(request.user),
     ).select_related(
         'machine',
@@ -41,10 +46,12 @@ def maintenance_list(request):
         'service_organization',
         'service_company',
     )
+    maintenance_filter = MaintenanceFilter(request.GET or None, queryset=base_qs)
     return render(request, 'maintenance/maintenance_list.html', {
-        'maintenance_list': records,
+        'maintenance_list': maintenance_filter.qs,
         'can_add': can_add_maintenance(request.user),
         'is_manager': is_manager(request.user),
+        'filter': maintenance_filter,
         'section': 'maintenance',
     })
 

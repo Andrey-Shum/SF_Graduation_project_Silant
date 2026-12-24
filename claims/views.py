@@ -9,6 +9,7 @@ from accounts.permissions import (
     manager_required,
     user_machines,
 )
+from .filters import ClaimFilter
 from .forms import ClaimForm
 from .models import Claim
 
@@ -30,14 +31,20 @@ def _available_claim(request, pk):
 
 @login_required
 def claim_list(request):
-    """Список рекламаций по машинам, доступным текущему пользователю."""
-    claims = Claim.objects.filter(
+    """Список рекламаций по машинам, доступным текущему пользователю.
+
+    Фильтрация выполняется через GET-параметры, права доступа
+    соблюдаются на уровне базового queryset до применения фильтра.
+    """
+    base_qs = Claim.objects.filter(
         machine__in=user_machines(request.user),
     ).select_related('machine', 'failure_node', 'recovery_method')
+    claim_filter = ClaimFilter(request.GET or None, queryset=base_qs)
     return render(request, 'claims/claim_list.html', {
-        'claim_list': claims,
+        'claim_list': claim_filter.qs,
         'can_add': can_add_claim(request.user),
         'is_manager': is_manager(request.user),
+        'filter': claim_filter,
         'section': 'claims',
     })
 

@@ -12,6 +12,8 @@
                href="{% url 'machines:create' %}">Добавить машину</a>
         {% endif %}
     </div>
+    <!-- Форма фильтрации -->
+    {% include 'filter_form.html' %}
     <!-- Таблица машин: строка ведёт на карточку машины -->
     <div class="table-responsive">
         <table class="table table-striped table-hover table-clickable align-middle">
@@ -59,32 +61,30 @@
             </tbody>
         </table>
     </div>
-    <!-- Пагинация списка машин -->
+    <!-- Пагинация: сохраняем параметры фильтрации в URL -->
     {% if page_obj.paginator.num_pages > 1 %}
         <nav aria-label="Страницы списка машин">
             <ul class="pagination">
-                <!-- Переход к предыдущей странице -->
                 {% if page_obj.has_previous %}
                     <li class="page-item">
                         <a class="page-link"
-                           href="?page={{ page_obj.previous_page_number }}">
+                           href="?{{ filter.data.urlencode }}&page={{ page_obj.previous_page_number }}">
                             Назад
                         </a>
                     </li>
                 {% endif %}
-                <!-- Номера страниц списка -->
                 {% for page_number in page_obj.paginator.page_range %}
                     <li class="page-item{% if page_number == page_obj.number %} active{% endif %}">
-                        <a class="page-link" href="?page={{ page_number }}">
+                        <a class="page-link"
+                           href="?{{ filter.data.urlencode }}&page={{ page_number }}">
                             {{ page_number }}
                         </a>
                     </li>
                 {% endfor %}
-                <!-- Переход к следующей странице -->
                 {% if page_obj.has_next %}
                     <li class="page-item">
                         <a class="page-link"
-                           href="?page={{ page_obj.next_page_number }}">
+                           href="?{{ filter.data.urlencode }}&page={{ page_obj.next_page_number }}">
                             Вперёд
                         </a>
                     </li>

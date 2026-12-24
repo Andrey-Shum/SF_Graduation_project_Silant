@@ -6,13 +6,13 @@
     <!-- Заголовок страницы списка рекламаций -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Рекламации</h1>
-        <!-- Добавление рекламации доступно сервисной организации
-             и менеджеру -->
         {% if can_add %}
             <a class="btn btn-primary btn-sm"
                href="{% url 'claims:create' %}">Добавить рекламацию</a>
         {% endif %}
     </div>
+    <!-- Форма фильтрации -->
+    {% include 'filter_form.html' %}
     <!-- Таблица рекламаций -->
     <div class="table-responsive">
         <table class="table table-striped align-middle">
@@ -37,7 +37,6 @@
                                 {{ claim.machine }}
                             </a>
                         </td>
-                        <!-- Переход на страницу подробной информации -->
                         <td>
                             <a href="{% url 'claims:detail' claim.pk %}">
                                 {{ claim.failure_date }}
@@ -48,8 +47,6 @@
                         <td>{{ claim.failure_description|truncatechars:60 }}</td>
                         <td>{{ claim.recovery_method }}</td>
                         <td>{{ claim.used_spare_parts|default:'—' }}</td>
-                        <!-- Дата восстановления может отсутствовать,
-                             если ремонт ещё не завершён -->
                         <td>
                             {% if claim.recovery_date %}
                                 {{ claim.recovery_date }}

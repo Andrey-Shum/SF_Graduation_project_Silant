@@ -1,0 +1,36 @@
+{# Переиспользуемый шаблон формы фильтров для всех трёх разделов. #}
+{# Включается тегом {% include 'filter_form.html' %}. #}
+
+<!-- Форма фильтрации через GET-параметры -->
+<form method="get" action="" class="card mb-3">
+    <div class="card-body">
+        <!-- Поля фильтра -->
+        <div class="row g-2 align-items-end">
+            {% for field in filter.form %}
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <label class="form-label small mb-1" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    {% if field.field.widget.attrs.class is defined %}
+                        {{ field }}
+                    {% else %}
+                        {% with field.field.widget as w %}
+                            {{ field }}
+                        {% endwith %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <!-- Кнопки применения и сброса фильтров -->
+            <div class="col-sm-6 col-md-4 col-lg-3 d-flex gap-2 align-items-end">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Применить
+                </button>
+                <!-- Сброс фильтров — переход на страницу без параметров -->
+                <a href="{{ request.path }}"
+                   class="btn btn-outline-secondary btn-sm">
+                    Сбросить
+                </a>
+            </div>
+        </div>
+    </div>
+</form>

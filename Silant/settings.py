@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'claims.apps.ClaimsConfig',
     # Регистрация приложения references — справочники.
     'references.apps.ReferencesConfig',
+    # Пакет django-filter для фильтрации querysets.
+    'django_filters',
 ]
 
 MIDDLEWARE = [
