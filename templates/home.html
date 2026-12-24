@@ -1,44 +1,107 @@
 {% extends 'base.html' %}
 
-{% block title %}Силант — главная{% endblock %}
+{% block title %}Силант — поиск техники{% endblock %}
 
 {% block content %}
     <!-- Заголовок главной страницы -->
-    <h1 class="h3 mb-3">Сервис учёта вилочных погрузчиков «Силант»</h1>
-    <!-- Текущая роль пользователя -->
-    <p class="text-muted">Ваша роль: {{ user_role_label }}.</p>
-    <!-- Ссылки на разделы, доступные текущей роли -->
-    <ul class="list-group">
-        <li class="list-group-item">
-            <a href="{% url 'machines:list' %}">Машины</a>
-            — доступные вам машины
-        </li>
-        {% if user.is_authenticated %}
-            <li class="list-group-item">
-                <a href="{% url 'maintenance:list' %}">
-                    Техническое обслуживание
+    <h1 class="h3 mb-3">Поиск техники по заводскому номеру</h1>
+    <!-- Описание назначения поиска -->
+    <p class="text-muted">
+        Укажите заводской номер машины, чтобы увидеть её основные
+        технические характеристики. Поиск доступен без авторизации.
+    </p>
+    <!-- Форма поиска машины по заводскому номеру -->
+    <form method="get" action="{% url 'accounts:home' %}"
+          class="card p-4 mb-4" style="max-width: 640px;">
+        {{ form.as_p }}
+        <!-- Кнопка запуска поиска -->
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </form>
+    <!-- Сообщение об отсутствии машины с указанным номером -->
+    {% if searched and not machine %}
+        <div class="alert alert-warning" role="alert">
+            Машина с указанным заводским номером не найдена.
+            Проверьте правильность ввода номера.
+        </div>
+    {% endif %}
+    <!-- Карточка найденной машины -->
+    {% if machine %}
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <span>Машина {{ machine.factory_number }}</span>
+                <!-- Полная карточка машины -->
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{% url 'machines:detail' machine.pk %}">
+                    Карточка машины
                 </a>
-                — записи ТО по доступным машинам
-            </li>
-            <li class="list-group-item">
-                <a href="{% url 'claims:list' %}">Рекламации</a>
-                — рекламации по доступным машинам
-            </li>
-        {% endif %}
-        {% if user_role == 'manager' %}
-            <li class="list-group-item">
-                <a href="/admin/">Администрирование</a>
-                — управление данными и справочниками
-            </li>
-        {% endif %}
-    </ul>
-    <!-- Подсказка для гостя -->
+            </div>
+            <div class="card-body">
+                <!-- Поля 1–10 сущности Machine, доступные гостю -->
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Заводской номер</dt>
+                    <dd class="col-sm-6">{{ machine.factory_number }}</dd>
+                    <dt class="col-sm-6">Модель техники</dt>
+                    <dd class="col-sm-6">{{ machine.technique_model }}</dd>
+                    <dt class="col-sm-6">Модель двигателя</dt>
+                    <dd class="col-sm-6">{{ machine.engine_model }}</dd>
+                    <dt class="col-sm-6">Номер двигателя</dt>
+                    <dd class="col-sm-6">{{ machine.engine_number }}</dd>
+                    <dt class="col-sm-6">Модель трансмиссии</dt>
+                    <dd class="col-sm-6">{{ machine.transmission_model }}</dd>
+                    <dt class="col-sm-6">Номер трансмиссии</dt>
+                    <dd class="col-sm-6">{{ machine.transmission_number }}</dd>
+                    <dt class="col-sm-6">Модель ведущего моста</dt>
+                    <dd class="col-sm-6">{{ machine.drive_axle_model }}</dd>
+                    <dt class="col-sm-6">Номер ведущего моста</dt>
+                    <dd class="col-sm-6">{{ machine.drive_axle_number }}</dd>
+                    <dt class="col-sm-6">Модель управляемого моста</dt>
+                    <dd class="col-sm-6">{{ machine.steering_axle_model }}</dd>
+                    <dt class="col-sm-6">Номер управляемого моста</dt>
+                    <dd class="col-sm-6">{{ machine.steering_axle_number }}</dd>
+                </dl>
+                <!-- Расширенные данные доступны только авторизованным
+                     пользователям -->
+                {% if can_view_full_data %}
+                    <hr>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-6">Номер договора поставки</dt>
+                        <dd class="col-sm-6">
+                            {{ machine.supply_contract_number }}
+                        </dd>
+                        <dt class="col-sm-6">Дата договора поставки</dt>
+                        <dd class="col-sm-6">
+                            {{ machine.supply_contract_date }}
+                        </dd>
+                        <dt class="col-sm-6">Дата отгрузки</dt>
+                        <dd class="col-sm-6">{{ machine.shipment_date }}</dd>
+                        <dt class="col-sm-6">Грузополучатель</dt>
+                        <dd class="col-sm-6">{{ machine.consignee }}</dd>
+                        <dt class="col-sm-6">Адрес эксплуатации</dt>
+                        <dd class="col-sm-6">{{ machine.operation_address }}</dd>
+                        <dt class="col-sm-6">Комплектация</dt>
+                        <dd class="col-sm-6">{{ machine.equipment }}</dd>
+                        <dt class="col-sm-6">Клиент</dt>
+                        <dd class="col-sm-6">{{ machine.client }}</dd>
+                        <dt class="col-sm-6">Сервисная организация</dt>
+                        <dd class="col-sm-6">{{ machine.service_company }}</dd>
+                    </dl>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+    <!-- Ссылки на авторизацию для гостя -->
     {% if not user.is_authenticated %}
-        <p class="mt-3 text-muted">
-            Гостю доступны только ограниченные технические данные машин.
-            Для просмотра ТО и рекламаций войдите в аккаунт.
+        <p class="text-muted">
+            Полные данные о машинах, записи технического обслуживания
+            и рекламации доступны после входа в систему.
         </p>
         <a class="btn btn-primary"
            href="{% url 'accounts:login' %}">Войти</a>
+    {% else %}
+        <!-- Ссылки на разделы, доступные текущей роли -->
+        <a class="btn btn-outline-primary me-2"
+           href="{% url 'machines:list' %}">Список машин</a>
+        <a class="btn btn-outline-primary"
+           href="{% url 'maintenance:list' %}">Техническое обслуживание</a>
     {% endif %}
 {% endblock %}
