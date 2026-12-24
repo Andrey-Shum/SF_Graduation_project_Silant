@@ -1,13 +1,185 @@
+"""Тесты приложения claims: модель Claim, CRUD, права доступа."""
 import datetime
 
 from django.contrib.auth.models import User
 from django.test import TestCase
+from django.urls import reverse
 
 from accounts.models import UserProfile
 from claims.models import Claim
 from machines.models import Machine
 from maintenance.models import Maintenance
 from references.models import Reference
+
+
+# ---------------------------------------------------------------------------
+# 1. Модель Claim
+# ---------------------------------------------------------------------------
+
+def _make_base_refs(prefix=''):
+    """Создаёт минимальный набор справочников для тестов Claim."""
+    def r(entity, name):
+        return Reference.objects.create(entity=entity, name=prefix + name)
+    return {
+        'tech': r('Модель техники', 'Аппарель'),
+        'engine': r('Модель двигателя', 'Д-245'),
+        'transmission': r('Модель трансмиссии', 'T-090'),
+        'drive': r('Модель ведущего моста', 'МВ-45'),
+        'steer': r('Модель управляемого моста', 'МУ-45'),
+        'node': r('Узел отказа', 'Двигатель'),
+        'method': r('Способ восстановления', 'Замена'),
+    }
+
+
+def _make_machine(factory, refs, client, service):
+    """Создаёт тестовую машину."""
+    return Machine.objects.create(
+        factory_number=factory,
+        technique_model=refs['tech'],
+        engine_model=refs['engine'],
+        engine_number='ДВ-' + factory,
+        transmission_model=refs['transmission'],
+        transmission_number='ТР-' + factory,
+        drive_axle_model=refs['drive'],
+        drive_axle_number='МВ-' + factory,
+        steering_axle_model=refs['steer'],
+        steering_axle_number='МУ-' + factory,
+        supply_contract_number='ДП-' + factory,
+        supply_contract_date=datetime.date(2024, 1, 1),
+        shipment_date=datetime.date(2024, 3, 5),
+        consignee='ООО Груз',
+        operation_address='г. Москва',
+        equipment='',
+        client=client,
+        service_company=service,
+    )
+
+
+class ClaimModelTestCase(TestCase):
+    """Проверка модели Claim: создание, поля, downtime_days, CASCADE."""
+
+    def setUp(self):
+        """Создаёт справочники, пользователей и машину."""
+        self.refs = _make_base_refs('cm_')
+        self.manager = User.objects.create_user('cm_mgr', password='x')
+        UserProfile.objects.create(user=self.manager, role='manager')
+        self.service = User.objects.create_user('cm_svc', password='x')
+        UserProfile.objects.create(user=self.service, role='service')
+        self.machine = _make_machine('CM-001', self.refs, self.manager, self.service)
+
+    def test_create_claim(self):
+        """Рекламация сохраняется с корректными полями."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 5, 1),
+            operating_hours=500,
+            failure_node=self.refs['node'],
+            failure_description='Не запускается двигатель',
+            recovery_method=self.refs['method'],
+            used_spare_parts='Прокладка головки блока',
+            recovery_date=datetime.date(2024, 5, 4),
+        )
+        self.assertEqual(claim.machine, self.machine)
+        self.assertEqual(claim.operating_hours, 500)
+        self.assertEqual(claim.failure_description, 'Не запускается двигатель')
+
+    def test_str_representation(self):
+        """__str__ содержит слово «Рекламация», заводской номер и дату."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 5, 1),
+            operating_hours=500,
+            failure_node=self.refs['node'],
+            failure_description='Описание',
+            recovery_method=self.refs['method'],
+            recovery_date=datetime.date(2024, 5, 4),
+        )
+        self.assertIn('Рекламация', str(claim))
+        self.assertIn('CM-001', str(claim))
+
+    def test_downtime_days_with_recovery(self):
+        """downtime_days корректно считает дни простоя при наличии даты восстановления."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 5, 1),
+            operating_hours=500,
+            failure_node=self.refs['node'],
+            failure_description='Д',
+            recovery_method=self.refs['method'],
+            recovery_date=datetime.date(2024, 5, 11),
+        )
+        self.assertEqual(claim.downtime_days, 10)
+
+    def test_downtime_days_zero(self):
+        """downtime_days равен 0, если ремонт завершён в тот же день."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 5, 1),
+            operating_hours=500,
+            failure_node=self.refs['node'],
+            failure_description='Д',
+            recovery_method=self.refs['method'],
+            recovery_date=datetime.date(2024, 5, 1),
+        )
+        self.assertEqual(claim.downtime_days, 0)
+
+    def test_downtime_days_without_recovery(self):
+        """downtime_days возвращает None, если дата восстановления не указана."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 6, 1),
+            operating_hours=600,
+            failure_node=self.refs['node'],
+            failure_description='Не завершён',
+            recovery_method=self.refs['method'],
+            recovery_date=None,
+        )
+        self.assertIsNone(claim.downtime_days)
+
+    def test_used_spare_parts_optional(self):
+        """Поле used_spare_parts может быть пустым."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 7, 1),
+            operating_hours=700,
+            failure_node=self.refs['node'],
+            failure_description='Д',
+            recovery_method=self.refs['method'],
+            used_spare_parts='',
+        )
+        self.assertEqual(claim.used_spare_parts, '')
+
+    def test_cascade_delete_with_machine(self):
+        """Удаление машины удаляет связанные рекламации (CASCADE)."""
+        claim = Claim.objects.create(
+            machine=self.machine,
+            failure_date=datetime.date(2024, 5, 1),
+            operating_hours=500,
+            failure_node=self.refs['node'],
+            failure_description='Д',
+            recovery_method=self.refs['method'],
+        )
+        claim_pk = claim.pk
+        self.machine.delete()
+        self.assertFalse(Claim.objects.filter(pk=claim_pk).exists())
+
+    def test_ordering_by_failure_date_desc(self):
+        """Рекламации сортируются по дате отказа от новых к старым."""
+        for day in [1, 10, 20]:
+            Claim.objects.create(
+                machine=self.machine,
+                failure_date=datetime.date(2024, 8, day),
+                operating_hours=100 + day,
+                failure_node=self.refs['node'],
+                failure_description=f'Д {day}',
+                recovery_method=self.refs['method'],
+            )
+        dates = list(
+            Claim.objects.filter(
+                machine=self.machine
+            ).values_list('failure_date', flat=True)
+        )
+        self.assertEqual(dates, sorted(dates, reverse=True))
 
 
 class ClaimAccessTestCase(TestCase):
