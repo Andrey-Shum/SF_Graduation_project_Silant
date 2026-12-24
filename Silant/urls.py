@@ -9,6 +9,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+# Русские заголовки административной панели.
+admin.site.site_header = 'Администрирование «Силант»'
+admin.site.site_title = 'Администрирование «Силант»'
+admin.site.index_title = 'Управление данными сервиса'
+
 urlpatterns = [
     # Административная панель Django.
     path('admin/', admin.site.urls),
