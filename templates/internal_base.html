@@ -1,9 +1,7 @@
+
 {% extends 'base.html' %}
 
-{# Базовый шаблон внутренних страниц с вкладочной навигацией. #}
-
 {% block content %}
-    <!-- Навигация по разделам -->
     <div class="mt-3 mb-0">
         <ul class="nav nav-tabs">
             <li class="nav-item">
@@ -12,21 +10,32 @@
                     Технические данные
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link{% if section == 'maintenance' %} active{% endif %}"
                    href="{% url 'maintenance:list' %}">
                     ТО
                 </a>
             </li>
+
             <li class="nav-item">
                 <a class="nav-link{% if section == 'claims' %} active{% endif %}"
                    href="{% url 'claims:list' %}">
                     Рекламации
                 </a>
             </li>
+
+            {% if user_role == 'manager' %}
+                <li class="nav-item">
+                    <a class="nav-link{% if section == 'references' %} active{% endif %}"
+                       href="{% url 'references:list' %}">
+                        Справочники
+                    </a>
+                </li>
+            {% endif %}
         </ul>
     </div>
-    <!-- Содержимое раздела -->
+
     <div class="mt-3">
         {% block section_content %}{% endblock %}
     </div>

@@ -1,3 +1,4 @@
+
 {% extends 'internal_base.html' %}
 
 {% block title %}Силант — технические данные{% endblock %}
@@ -33,11 +34,7 @@
                     {% if user.is_authenticated %}
                         <th>Номер договора</th>
                         <th>Дата договора</th>
-                    {% endif %}
-
-                    <th>Дата отгрузки</th>
-
-                    {% if user.is_authenticated %}
+                        <th>Дата отгрузки</th>
                         <th>Грузополучатель</th>
                         <th>Адрес эксплуатации</th>
                         <th>Комплектация</th>
@@ -51,7 +48,6 @@
                 {% for machine in machines %}
                     <tr data-href="{% url 'machines:detail' machine.pk %}"
                         onclick="window.location.href=this.dataset.href;">
-
                         <td>{{ machine.factory_number }}</td>
                         <td>{{ machine.technique_model }}</td>
                         <td>{{ machine.engine_model }}</td>
@@ -66,11 +62,7 @@
                         {% if user.is_authenticated %}
                             <td>{{ machine.supply_contract_number }}</td>
                             <td>{{ machine.supply_contract_date }}</td>
-                        {% endif %}
-
-                        <td>{{ machine.shipment_date }}</td>
-
-                        {% if user.is_authenticated %}
+                            <td>{{ machine.shipment_date }}</td>
                             <td>{{ machine.consignee }}</td>
                             <td>{{ machine.operation_address }}</td>
                             <td>{{ machine.equipment }}</td>
@@ -78,10 +70,9 @@
                             <td>{{ machine.service_company }}</td>
                         {% endif %}
                     </tr>
-
                 {% empty %}
                     <tr>
-                        <td colspan="{% if user.is_authenticated %}18{% else %}11{% endif %}"
+                        <td colspan="{% if user.is_authenticated %}18{% else %}10{% endif %}"
                             class="text-center text-muted py-3">
                             Доступных машин не найдено.
                         </td>
@@ -94,7 +85,6 @@
     {% if page_obj.paginator.num_pages > 1 %}
         <nav aria-label="Страницы" class="mt-3">
             <ul class="pagination">
-
                 {% if page_obj.has_previous %}
                     <li class="page-item">
                         <a class="page-link"
@@ -121,7 +111,6 @@
                         </a>
                     </li>
                 {% endif %}
-
             </ul>
         </nav>
     {% endif %}
