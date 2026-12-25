@@ -52,7 +52,9 @@
                                 {{ claim.downtime_days }}
                             {% else %}—{% endif %}
                         </td>
-                        <td>{{ claim.service_company }}</td>
+                        <td>
+                            {{ claim.service_company.profile.company_name|default:claim.service_company.username }}
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>

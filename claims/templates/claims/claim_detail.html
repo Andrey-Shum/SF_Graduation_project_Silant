@@ -77,7 +77,9 @@
                     {% else %}—{% endif %}
                 </dd>
                 <dt class="col-sm-5">Сервисная компания</dt>
-                <dd class="col-sm-7">{{ claim.service_company }}</dd>
+                <dd class="col-sm-7">
+                    {{ claim.service_company.profile.company_name|default:claim.service_company.username }}
+                </dd>
             </dl>
         </div>
     </div>

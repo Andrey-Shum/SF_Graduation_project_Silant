@@ -96,9 +96,13 @@
                         <dt class="col-sm-6 col-md-5">Комплектация</dt>
                         <dd class="col-sm-6 col-md-7">{{ machine.equipment }}</dd>
                         <dt class="col-sm-6 col-md-5">Клиент</dt>
-                        <dd class="col-sm-6 col-md-7">{{ machine.client }}</dd>
+                        <dd class="col-sm-6 col-md-7">
+                            {{ machine.client.profile.company_name|default:machine.client.username }}
+                        </dd>
                         <dt class="col-sm-6 col-md-5">Сервисная организация</dt>
-                        <dd class="col-sm-6 col-md-7">{{ machine.service_company }}</dd>
+                       <dd class="col-sm-6 col-md-7">
+                            {{ machine.service_company.profile.company_name|default:machine.service_company.username }}
+                        </dd>
                     </dl>
                 {% endif %}
             </div>

@@ -52,9 +52,13 @@
                 <dt class="col-sm-5">Дата заказ-наряда</dt>
                 <dd class="col-sm-7">{{ record.order_date }}</dd>
                 <dt class="col-sm-5">Организация, проводившая ТО</dt>
-                <dd class="col-sm-7">{{ record.service_organization }}</dd>
+                <dd class="col-sm-7">
+                    {{ record.service_organization.profile.company_name|default:record.service_organization.username }}
+                </dd>
                 <dt class="col-sm-5">Сервисная компания</dt>
-                <dd class="col-sm-7">{{ record.service_company }}</dd>
+               <dd class="col-sm-7">
+                    {{ record.service_company.profile.company_name|default:record.service_company.username }}
+                </dd>
             </dl>
         </div>
     </div>

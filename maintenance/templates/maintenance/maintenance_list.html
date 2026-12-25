@@ -37,8 +37,12 @@
                         <td>{{ record.operating_hours }}</td>
                         <td>{{ record.order_number }}</td>
                         <td>{{ record.order_date }}</td>
-                        <td>{{ record.service_organization }}</td>
-                        <td>{{ record.service_company }}</td>
+                        <td>
+                            {{ record.service_organization.profile.company_name|default:record.service_organization.username }}
+                        </td>
+                        <td>
+                            {{ record.service_company.profile.company_name|default:record.service_company.username }}
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>

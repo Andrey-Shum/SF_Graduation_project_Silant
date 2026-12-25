@@ -66,8 +66,12 @@
                             <td>{{ machine.consignee }}</td>
                             <td>{{ machine.operation_address }}</td>
                             <td>{{ machine.equipment }}</td>
-                            <td>{{ machine.client }}</td>
-                            <td>{{ machine.service_company }}</td>
+                            <td>
+                                {{ machine.client.profile.company_name|default:machine.client.username }}
+                            </td>
+                            <td>
+                                {{ machine.service_company.profile.company_name|default:machine.service_company.username }}
+                            </td>
                         {% endif %}
                     </tr>
                 {% empty %}
